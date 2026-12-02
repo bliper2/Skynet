@@ -1,12 +1,18 @@
+<p align="center">
+  <img src="branding/skynet-logo.jpg" alt="Skynet logo" width="480" />
+</p>
+
 # Skynet
 
-Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyone connects with a browser on the same Wi-Fi or wired network. The chat engine and host tools are Rust. The browser interface is adapted from Stoat for Web, with its real channel layout, controls, animations, and messaging code.
+Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyone connects with a browser or client app on the same Wi-Fi or wired network. The chat engine and host tools are Rust. The browser interface is adapted from Stoat for Web, with its real channel layout, controls, animations, and messaging code.
+
+[Install guide](docs/INSTALLATION.md) · [Latest downloads](https://github.com/bliper2/Skynet/releases/latest) · [Skynet website](https://bliper2.github.io/Skynet/)
 
 ## Start on Windows
 
-Download [Skynet-Windows-x64.exe](https://github.com/bliper2/Skynet/releases/latest) for a packaged Windows host. Docker Desktop with Linux containers must be installed and running. Open the EXE to extract its bundled source and configuration into `%LOCALAPPDATA%\Skynet` and start the services. The first launch needs internet access and several gigabytes of free disk space. The browser provides the chat interface. The EXE is unsigned.
+Download [Skynet-Windows-x64.exe](https://github.com/bliper2/Skynet/releases/latest/download/Skynet-Windows-x64.exe) for a packaged Windows host. Docker Desktop with Linux containers must be installed and running. Open the EXE to extract its bundled source and configuration into `%LOCALAPPDATA%\Skynet` and start the services. The first launch needs internet access and several gigabytes of free disk space. The browser provides the chat interface. For the full first-run walkthrough, certificate setup, invite codes, and client installation, see the [install guide](docs/INSTALLATION.md).
 
-The public [Skynet website](https://bliper2.github.io/Skynet/) provides downloads and device instructions. Every push to `main` rebuilds and publishes the website, packages the Windows host and clients plus Android APK, and publishes them as the newest GitHub release. Installed Windows and Android apps still need to be replaced manually from the latest release. Each family's chat runs at the HTTPS address printed by its own host.
+The public [Skynet website](https://bliper2.github.io/Skynet/) provides downloads and device instructions. Each push to `main` rebuilds the website and, when the native builds succeed, publishes the Windows host and clients plus Android APK as the newest GitHub release. The Windows installer checks for signed updates when it opens. Android checks for a newer APK and opens it for installation confirmation. Portable Windows copies are updated by replacing the ZIP contents. Each family's chat runs at the HTTPS address printed by its own host.
 
 For a source checkout, use the instructions below.
 
