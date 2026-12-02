@@ -246,6 +246,39 @@ index 13515de..6b5f586 100644
    return `https://static.stoat.chat/emoji/${pack}/${toCodepoint(text)}.svg?v=1`;
  }
  
+diff --git a/packages/client/components/rtc/state.tsx b/packages/client/components/rtc/state.tsx
+index aedb6d4..ec3ffce 100644
+--- a/packages/client/components/rtc/state.tsx
++++ b/packages/client/components/rtc/state.tsx
+@@ -453,6 +453,28 @@ class Voice {
+         contentHint: "motion",
+         encoding: ScreenSharePresets.h1080fps30.encoding,
+       };
++
++      if (
++        (limit[0] === 0 || limit[0] >= 2560) &&
++        (limit[1] === 0 || limit[1] >= 1440)
++      ) {
++        qualities.ultra = {
++          name: "ultra",
++          resolution: {
++            width: 2560,
++            height: 1440,
++            frameRate: 144,
++            aspectRatio: 16 / 9,
++          },
++          fullName: `1440p 144FPS`,
++          contentHint: "motion",
++          encoding: {
++            maxBitrate: 25_000_000,
++            maxFramerate: 144,
++          },
++        };
++      }
++
+       const originalResolution = ScreenSharePresets.original.resolution;
+       originalResolution.frameRate = 5;
+       originalResolution.aspectRatio = 0;
 diff --git a/packages/client/components/state/stores/Settings.ts b/packages/client/components/state/stores/Settings.ts
 index ac0366e..c65683c 100644
 --- a/packages/client/components/state/stores/Settings.ts
@@ -259,6 +292,30 @@ index ac0366e..c65683c 100644
        "appearance:show_send_button": true,
        "appearance:compact_mode": false,
        "advanced:copy_id": false,
+diff --git a/packages/client/components/state/stores/Voice.ts b/packages/client/components/state/stores/Voice.ts
+index e4b3cc9..6c4b7db 100644
+--- a/packages/client/components/state/stores/Voice.ts
++++ b/packages/client/components/state/stores/Voice.ts
+@@ -14,9 +14,9 @@ const NoiseSuppresionStates: NoiseSuppresionState[] = [
+ ];
+ 
+ /**
+- * Possible screen share qualities. Low is 720p@30fps, high 1080p@30fps and text is source@5fps.
++ * Screen share quality options, capped at 1440p and 144 FPS.
+  */
+-export type ScreenShareQualityName = "low" | "high" | "text";
++export type ScreenShareQualityName = "low" | "high" | "ultra" | "text";
+ 
+ /**
+  * Array of available screen share quality names.
+@@ -24,6 +24,7 @@ export type ScreenShareQualityName = "low" | "high" | "text";
+ export const ScreenShareQualityNames: ScreenShareQualityName[] = [
+   "low",
+   "high",
++  "ultra",
+   "text",
+ ];
+ 
 diff --git a/packages/client/components/ui/components/design/TextEditor.tsx b/packages/client/components/ui/components/design/TextEditor.tsx
 index 0b99be7..99e62a8 100644
 --- a/packages/client/components/ui/components/design/TextEditor.tsx
@@ -646,6 +703,89 @@ index 43e6da7..a9b8c54 100644
              </CategoryButton>
            </SeparatedColumn>
            <SeparatedColumn>
+diff --git a/packages/client/src/interface/channels/text/Composition.tsx b/packages/client/src/interface/channels/text/Composition.tsx
+index a0cef24..bdfdf68 100644
+--- a/packages/client/src/interface/channels/text/Composition.tsx
++++ b/packages/client/src/interface/channels/text/Composition.tsx
+@@ -104,6 +104,50 @@ export function MessageComposition(props: Props) {
+   });
+ 
+   // TEMP
++  function persistedDraftKey(channelId: string) {
++    const userId = client()?.user?.id;
++    return userId
++      ? `skynet:message-draft:v1:${userId}:${channelId}`
++      : undefined;
++  }
++
++  function restorePersistedDraft(channelId: string) {
++    const key = persistedDraftKey(channelId);
++    if (!key) return;
++
++    const currentDraft = state.draft.getDraft(channelId);
++    if (currentDraft.content) return;
++
++    try {
++      const savedContent = window.localStorage.getItem(key);
++      if (savedContent) {
++        state.draft.setDraft(channelId, {
++          ...currentDraft,
++          content: savedContent,
++        });
++      }
++    } catch {
++      // The in-memory draft still works when browser storage is unavailable.
++    }
++  }
++
++  function persistDraftContent(content: string, channelId = props.channel.id) {
++    const key = persistedDraftKey(channelId);
++    if (!key) return;
++
++    try {
++      if (content) {
++        window.localStorage.setItem(key, content);
++      } else {
++        window.localStorage.removeItem(key);
++      }
++    } catch {
++      // The in-memory draft still works when browser storage is unavailable.
++    }
++  }
++
++  restorePersistedDraft(props.channel.id);
++
+   function currentValue() {
+     return draft()?.content ?? "";
+   }
+@@ -122,7 +166,10 @@ export function MessageComposition(props: Props) {
+   createEffect(
+     on(
+       () => props.channel,
+-      () => setInitialValue([currentValue()]),
++      () => {
++        restorePersistedDraft(props.channel.id);
++        setInitialValue([currentValue()]);
++      },
+       { defer: true },
+     ),
+   );
+@@ -133,6 +180,7 @@ export function MessageComposition(props: Props) {
+       (value) => {
+         if (value === "") {
+           setInitialValue([""]);
++          persistDraftContent(value);
+         }
+       },
+       { defer: true },
+@@ -219,6 +267,7 @@ export function MessageComposition(props: Props) {
+    */
+   function setContent(content: string) {
+     state.draft.setDraft(props.channel.id, { content });
++    persistDraftContent(content);
+     startTyping();
+   }
+ 
 diff --git a/packages/client/vite.config.ts b/packages/client/vite.config.ts
 index a682134..868cae5 100644
 --- a/packages/client/vite.config.ts

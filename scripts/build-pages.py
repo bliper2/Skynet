@@ -15,7 +15,10 @@ for source in Path("site").glob("*.html"):
     text = re.sub(r'<a href="/host-admin">.*?</a>', "", text, flags=re.S)
     text = re.sub(r'<script[^>]+notice.js[^>]*></script>', "", text)
     if source.name == "index.html":
-        text = text.replace("One place for your servers, messages, and voice calls.", "Download Skynet for Windows. Docker Desktop with Linux containers is required.")
+        text = text.replace(
+            "Messages, voice, and the good stuff in between. Skynet runs on your own PC, so your family can stay in touch on the home network.",
+            "A free, self-hosted place for family messages and voice. Download the Windows host to run Skynet on your PC, then join from a browser on the same home network.",
+        )
     if source.name == "setup.html":
         text = text.replace('<h1>Device setup</h1>', '<h1>Device setup</h1><h2>Host on Windows</h2><p>Install and start Docker Desktop with Linux containers. <a href="' + release + '">Download Skynet-Windows-x64.exe</a> and open it. It extracts its files into your local application data folder and starts your home server. The first start downloads and builds the required open-source services. Internet access and several gigabytes of free disk space are needed for this setup. Follow the address printed in the window.</p>')
     (destination / source.name).write_text(text, encoding="utf-8")

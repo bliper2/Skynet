@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f0" />
+    <title>Connect to Skynet</title>
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="connect.js"></script>
+  </head>
+  <body>
+    <main class="connect-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Skynet home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>skynet<span class="period">.</span></span>
+        </a>
+        <span class="client-label"><i></i> DESKTOP CLIENT</span>
+      </header>
+
+      <section class="connect-layout" id="top">
+        <div class="connect-copy">
+          <p class="eyebrow">YOUR FAMILY, ONE TAP AWAY</p>
+          <h1>Find your<br /><em>people.</em></h1>
+          <p class="lede">Connect to the Skynet server running on your home PC. Your messages and calls stay with your family server.</p>
+
+          <form id="connect-form" novalidate>
+            <label for="server-address">Home server address</label>
+            <div class="address-field">
+              <span aria-hidden="true">⌂</span>
+              <input id="server-address" name="server-address" type="url" inputmode="url" autocomplete="url" placeholder="https://192.168.1.10:8443" required />
+            </div>
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="connect-button">Connect to Skynet <span aria-hidden="true">↗</span></button>
+          </form>
+
+          <div class="security-note">
+            <span class="lock-mark" aria-hidden="true">⌑</span>
+            <p><strong>On your home network</strong><br />Ask the host for the HTTPS address and invite code. Install their <code>Skynet-home.crt</code> certificate first.</p>
+          </div>
+        </div>
+
+        <aside class="connect-art" aria-label="Your home server connects your family">
+          <div class="art-grid" aria-hidden="true"></div>
+          <div class="art-sun" aria-hidden="true"></div>
+          <div class="art-orbit art-orbit-one" aria-hidden="true"></div>
+          <div class="art-orbit art-orbit-two" aria-hidden="true"></div>
+          <div class="art-home">
+            <div class="home-roof"></div>
+            <div class="home-body"><span class="home-window"></span><span class="home-door"></span></div>
+            <div class="home-base"></div>
+          </div>
+          <div class="orbit-node node-one"><span>S</span><i></i></div>
+          <div class="orbit-node node-two"><span>L</span><i></i></div>
+          <div class="orbit-node node-three"><span>M</span><i></i></div>
+          <div class="art-tag"><span class="tag-symbol">⌂</span><span><b>YOUR SERVER</b><small>Right at home</small></span><i></i></div>
+          <p class="art-caption">A private corner of the internet.</p>
+        </aside>
+      </section>
+
+      <footer class="connect-footer">
+        <span>Skynet · Made for your home network</span>
+        <nav aria-label="Help links"><a href="https://github.com/bliper2/Skynet">Help & source ↗</a><a href="https://bliper2.github.io/Skynet/setup.html">Device setup ↗</a></nav>
+      </footer>
+    </main>
+  </body>
+</html>

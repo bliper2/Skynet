@@ -6,7 +6,7 @@ Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyon
 
 Download [Skynet-Windows-x64.exe](https://github.com/bliper2/Skynet/releases/latest) for a packaged Windows host. Docker Desktop with Linux containers must be installed and running. Open the EXE to extract its bundled source and configuration into `%LOCALAPPDATA%\Skynet` and start the services. The first launch needs internet access and several gigabytes of free disk space. The browser provides the chat interface. The EXE is unsigned.
 
-The public [Skynet website](https://bliper2.github.io/Skynet/) provides downloads and device instructions. Each family's chat runs at the HTTPS address printed by its own host.
+The public [Skynet website](https://bliper2.github.io/Skynet/) provides downloads and device instructions. Changes pushed to `main` rebuild and publish it to GitHub Pages automatically. The same push builds Windows and Android client packages in the GitHub Actions artifacts. Each family's chat runs at the HTTPS address printed by its own host.
 
 For a source checkout, use the instructions below.
 
@@ -55,11 +55,11 @@ These provider keys are sent to the browser and are visible to signed-in members
 
 | Feature | Included |
 | --- | --- |
-| Chat | Servers, text channels, DMs, groups, replies, reactions, message editing, search, roles, invites, and attachments |
+| Chat | Servers, text channels, DMs, groups, replies, reactions, message editing, search, roles, invites, attachments, and per-device drafts that survive app restarts |
 | Calls | Voice rooms, camera, screen sharing, local noise suppression, and a self-hosted LiveKit media server |
 | Personalization | Avatars, profile backgrounds, themes, server emoji, local family GIFs, and optional Tenor and GIPHY search |
 | Free member limits | 500 MiB per attachment, 4,000 characters per message, 10 attachments, 200 servers per account, and up to 250 custom emoji per server |
-| Media limits | A 3840 × 2160 server ceiling for video and screen share. Device, browser, client quality settings, and network determine actual capture quality |
+| Media limits | A 2560 × 1440 server ceiling. Screen share offers up to 144 FPS; device, browser, encoder, and network determine actual capture quality |
 | Website | Joining instructions, Terms of Service, community guidelines, privacy, and a host-managed notice |
 
 Accounts have the same limits from day one. Skynet provides local equivalents to common Nitro perks. Discord subscriptions, boosts, Discord accounts, its store, and its public network are separate services. Third-party embeds and optional remote emoji styles may require internet access. Stored messages and DMs are accessible to the PC operator.

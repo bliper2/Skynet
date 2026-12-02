@@ -1,6 +1,8 @@
 /runtime/
 /target/
 /admin/target/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/
 /tests/node_modules/
 .env
 *.log

@@ -1,0 +1,46 @@
+name: Publish Skynet website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skynet-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website source
+        uses: actions/checkout@v4
+
+      - name: Build public website
+        run: python3 scripts/build-pages.py
+
+      - name: Check out GitHub Pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: target/gh-pages
+
+      - name: Update published files
+        run: rsync -a --delete --exclude=.git target/pages/ target/gh-pages/
+
+      - name: Publish to GitHub Pages
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git -C target/gh-pages config user.name "github-actions[bot]"
+          git -C target/gh-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C target/gh-pages add --all
+          if git -C target/gh-pages diff --cached --quiet; then
+            echo "Website is already up to date."
+            exit 0
+          fi
+          git -C target/gh-pages commit -m "Publish website from ${SOURCE_SHA}"
+          git -C target/gh-pages push origin HEAD:gh-pages

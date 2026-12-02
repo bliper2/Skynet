@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Skynet",
+  "version": "0.1.0",
+  "identifier": "family.skynet.client",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Skynet",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 820,
+        "minHeight": 620,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "../../branding/icon.ico",
+      "../../branding/android-chrome-192x192.png",
+      "../../branding/android-chrome-512x512.png"
+    ],
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}
