@@ -129,7 +129,7 @@ jobs:
         run: python3 scripts/prepare-tauri-android.py
       - name: Build Android APK
         working-directory: desktop/src-tauri
-        run: cargo tauri android build --apk --release --target aarch64 --ci
+        run: cargo tauri android build --apk --target aarch64 --ci
       - name: Collect Android APK
         run: |
           mkdir -p target/release-assets
