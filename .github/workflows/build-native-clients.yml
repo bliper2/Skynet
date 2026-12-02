@@ -19,6 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Fetch public web client sources
         shell: pwsh
         run: |
@@ -27,7 +30,7 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Install Tauri CLI
-        run: cargo install tauri-cli --locked --version "^2.0.0"
+        run: npm install --global @tauri-apps/cli@2.13.0
       - name: Set this build's client version
         run: python scripts/set-client-version.py $env:APP_VERSION $env:BUILD_NUMBER
       - name: Build Windows installer
@@ -35,7 +38,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
-        run: cargo tauri build
+        run: tauri build
       - name: Package Windows host launcher
         shell: pwsh
         run: ./scripts/package.ps1
@@ -92,6 +95,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -105,12 +111,12 @@ jobs:
         with:
           targets: aarch64-linux-android
       - name: Install Tauri CLI
-        run: cargo install tauri-cli --locked --version "^2.0.0"
+        run: npm install --global @tauri-apps/cli@2.13.0
       - name: Set this build's client version
         run: python3 scripts/set-client-version.py "$APP_VERSION" "$BUILD_NUMBER"
       - name: Generate Android project
         working-directory: desktop/src-tauri
-        run: cargo tauri android init
+        run: tauri android init
       - name: Configure stable Android release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -129,7 +135,7 @@ jobs:
         run: python3 scripts/prepare-tauri-android.py
       - name: Build Android APK
         working-directory: desktop/src-tauri
-        run: cargo tauri android build --apk --target aarch64 --ci
+        run: tauri android build --apk --target aarch64 --ci
       - name: Collect Android APK
         run: |
           mkdir -p target/release-assets
