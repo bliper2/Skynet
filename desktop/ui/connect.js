@@ -1,6 +1,10 @@
 const addressField = document.querySelector("#server-address");
 const form = document.querySelector("#connect-form");
 const formError = document.querySelector("#form-error");
+const updatePanel = document.querySelector("#update-panel");
+const updateTitle = document.querySelector("#update-title");
+const updateDescription = document.querySelector("#update-description");
+const updateAction = document.querySelector("#update-action");
 let savedAddress;
 try {
   savedAddress = localStorage.getItem("skynet.client.server");
@@ -80,4 +84,70 @@ function isHomeNetworkAddress(hostname) {
 function showError(message) {
   formError.textContent = message;
   formError.hidden = false;
+}
+
+checkForClientUpdate();
+
+async function checkForClientUpdate() {
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (!invoke) return;
+
+  try {
+    const client = await invoke("client_info");
+    const response = await fetch(
+      "https://api.github.com/repos/bliper2/Skynet/releases/latest",
+      { cache: "no-store", headers: { Accept: "application/vnd.github+json" } },
+    );
+    if (!response.ok) return;
+
+    const release = await response.json();
+    const versionMatch = String(release.name ?? "").match(/\bv?(\d+\.\d+\.\d+)\b/i);
+    const newest = versionMatch?.[1] ?? "";
+    if (!isNewerVersion(newest, client.version)) return;
+
+    let action;
+    if (client.platform === "android") {
+      updateTitle.textContent = `Skynet ${newest} is ready`;
+      updateDescription.textContent = "Download the signed Android update, then confirm the install in Android.";
+      updateAction.textContent = "Download Android update ↗";
+      action = () => invoke("open_android_update");
+    } else if (client.portable) {
+      updateTitle.textContent = `Skynet ${newest} is ready`;
+      updateDescription.textContent = "Download the new portable ZIP and replace the files in this folder.";
+      updateAction.textContent = "Download portable ZIP ↗";
+      action = () => invoke("open_portable_download");
+    } else {
+      const available = await invoke("check_for_update");
+      if (!available) return;
+      updateTitle.textContent = `Skynet ${available} is ready`;
+      updateDescription.textContent = "Install the verified update now. Skynet will close and reopen when it finishes.";
+      updateAction.textContent = "Install update ↗";
+      action = () => invoke("install_update");
+    }
+
+    updateAction.addEventListener("click", async () => {
+      updateAction.disabled = true;
+      updateDescription.textContent = "Opening the update…";
+      try {
+        await action();
+      } catch (error) {
+        updateDescription.textContent = `Update did not start: ${String(error)}`;
+        updateAction.disabled = false;
+      }
+    }, { once: true });
+    updatePanel.hidden = false;
+  } catch {
+    // Keep the connection screen usable if GitHub is unavailable.
+  }
+}
+
+function isNewerVersion(candidate, current) {
+  const toParts = (version) => version.split(".").map((part) => Number.parseInt(part, 10));
+  const newer = toParts(candidate);
+  const installed = toParts(current);
+  if (newer.length !== 3 || installed.length !== 3 || [...newer, ...installed].some(Number.isNaN)) return false;
+  for (let index = 0; index < 3; index += 1) {
+    if (newer[index] !== installed[index]) return newer[index] > installed[index];
+  }
+  return false;
 }
