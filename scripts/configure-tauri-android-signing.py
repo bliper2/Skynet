@@ -10,6 +10,16 @@ if not gradle_file.is_file():
     raise SystemExit(f"Expected generated Android Gradle file: {gradle_file}")
 
 content = gradle_file.read_text(encoding="utf-8")
+for setting in ("compileSdk", "targetSdk"):
+    content, replacements = re.subn(
+        rf'(?m)^(\s*{setting}\s*=\s*)\d+\s*$',
+        rf"\g<1>36",
+        content,
+        count=1,
+    )
+    if replacements != 1:
+        raise SystemExit(f"Could not set Android {setting} to stable API 36")
+
 if "create(\"release\")" not in content:
     signing_block = '''    signingConfigs {
         create("release") {

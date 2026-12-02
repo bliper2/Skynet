@@ -97,7 +97,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK and NDK
-        run: sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
       - name: Set NDK path
         run: echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - name: Set up Rust and Android target
