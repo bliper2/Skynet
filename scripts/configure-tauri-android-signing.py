@@ -42,7 +42,8 @@ if "create(\"release\")" not in content:
         raise SystemExit("Could not find Android buildTypes block")
     content = content[: match.start()] + signing_block + content[match.start() :]
 
-    content = "import java.io.FileInputStream\nimport java.util.Properties\n\n" + content
+    if "import java.io.FileInputStream" not in content:
+        content = "import java.io.FileInputStream\n" + content
 
 release_block = re.search(r'(?m)^(\s*)getByName\("release"\)\s*\{', content)
 if not release_block:
