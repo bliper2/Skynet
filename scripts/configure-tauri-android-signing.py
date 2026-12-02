@@ -27,8 +27,8 @@ if "create(\"release\")" not in content:
             if (!keystorePropertiesFile.exists()) {
                 throw GradleException("Missing CI Android release keystore configuration")
             }
-            val keystoreProperties = java.util.Properties()
-            java.io.FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+            val keystoreProperties = Properties()
+            FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
             keyAlias = keystoreProperties["keyAlias"] as String
             keyPassword = keystoreProperties["password"] as String
             storeFile = file(keystoreProperties["storeFile"] as String)
@@ -41,6 +41,8 @@ if "create(\"release\")" not in content:
     if not match:
         raise SystemExit("Could not find Android buildTypes block")
     content = content[: match.start()] + signing_block + content[match.start() :]
+
+    content = "import java.io.FileInputStream\nimport java.util.Properties\n\n" + content
 
 release_block = re.search(r'(?m)^(\s*)getByName\("release"\)\s*\{', content)
 if not release_block:
