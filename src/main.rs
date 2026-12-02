@@ -122,7 +122,9 @@ fn host_config(ip: Ipv4Addr) -> Result<String> {
     };
     let mut lines: Vec<String> = existing
         .lines()
-        .filter(|line| !line.starts_with("SKYNET_IP="))
+        .filter(|line| {
+            !line.starts_with("SKYNET_IP=") && !line.starts_with("SKYNET_TENOR_API_KEY=")
+        })
         .map(str::to_owned)
         .collect();
     if !lines
@@ -131,7 +133,7 @@ fn host_config(ip: Ipv4Addr) -> Result<String> {
     {
         lines.push("# Optional GIF API keys are visible to signed-in family members.".into());
     }
-    for key in ["SKYNET_TENOR_API_KEY", "SKYNET_GIPHY_API_KEY"] {
+    for key in ["SKYNET_KLIPY_API_KEY", "SKYNET_GIPHY_API_KEY"] {
         if !lines
             .iter()
             .any(|line| line.starts_with(&format!("{key}=")))

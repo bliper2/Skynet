@@ -6,7 +6,7 @@ index 31492f8..832dec7 100644
    __VITE_MEDIA_URL__: process.env.VITE_DEV_MEDIA_URL,
    __VITE_PROXY_URL__: process.env.VITE_DEV_PROXY_URL,
    __VITE_GIFBOX_URL__: process.env.VITE_DEV_GIFBOX_URL,
-+  __VITE_TENOR_API_KEY__: process.env.VITE_TENOR_API_KEY,
++  __VITE_KLIPY_API_KEY__: process.env.VITE_KLIPY_API_KEY,
 +  __VITE_GIPHY_API_KEY__: process.env.VITE_GIPHY_API_KEY,
    __VITE_RNNOISE_WORKLET_CDN_URL__: process.env.VITE_RNNOISE_WORKLET_CDN_URL,
  };
@@ -402,8 +402,8 @@ index fceb2f3..b4c2114 100644
    DEV_PROXY_URL: getEnv("VITE_DEV_PROXY_URL"),
    /** Gifbox server override for development */
    DEV_GIFBOX_URL: getEnv("VITE_DEV_GIFBOX_URL"),
-+  /** Optional Tenor GIF API key, injected by the local host */
-+  TENOR_API_KEY: getEnv("VITE_TENOR_API_KEY"),
++  /** Optional KLIPY GIF API key, injected by the local host */
++  KLIPY_API_KEY: getEnv("VITE_KLIPY_API_KEY"),
 +  /** Optional GIPHY GIF API key, injected by the local host */
 +  GIPHY_API_KEY: getEnv("VITE_GIPHY_API_KEY"),
    /**
@@ -542,7 +542,7 @@ new file mode 100644
 index 0000000..1bec348
 --- /dev/null
 +++ b/packages/client/components/ui/components/features/messaging/composition/picker/LocalGifPicker.tsx
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,276 @@
 +import { createEffect, createSignal, For, Show, useContext } from "solid-js";
 +
 +import { useQuery } from "@tanstack/solid-query";
@@ -552,17 +552,21 @@ index 0000000..1bec348
 +import { CompositionMediaPickerContext } from "./CompositionMediaPicker";
 +import { gifNames, gifToken } from "./localGifs";
 +
-+type Provider = "family" | "tenor" | "giphy";
++type Provider = "family" | "klipy" | "giphy";
 +type GifResult = {
 +  url: string;
 +  preview: string;
 +  video?: boolean;
 +  local?: boolean;
++  adHtml?: string;
++  adWidth?: number;
++  adHeight?: number;
++  slug?: string;
 +};
 +
 +const providers: { id: Provider; label: string }[] = [
 +  { id: "family", label: "Skynet" },
-+  { id: "tenor", label: "Tenor" },
++  { id: "klipy", label: "KLIPY" },
 +  { id: "giphy", label: "GIPHY" },
 +];
 +
@@ -572,11 +576,11 @@ index 0000000..1bec348
 +  const [search, setSearch] = createSignal("");
 +  const [debouncedSearch, setDebouncedSearch] = createSignal("");
 +  const delayedSetSearch = debounce(setDebouncedSearch, 1000);
-+  createEffect(() => delayedSetSearch(search().trim()));
++  createEffect(() => delayedSetSearch(search()));
 +
 +  const apiKey = () =>
-+    provider() === "tenor"
-+      ? CONFIGURATION.TENOR_API_KEY
++    provider() === "klipy"
++      ? CONFIGURATION.KLIPY_API_KEY
 +      : provider() === "giphy"
 +        ? CONFIGURATION.GIPHY_API_KEY
 +        : undefined;
@@ -587,7 +591,7 @@ index 0000000..1bec348
 +    queryFn: () => {
 +      const activeProvider = provider();
 +      const key = apiKey();
-+      if ((activeProvider !== "tenor" && activeProvider !== "giphy") || !key)
++      if ((activeProvider !== "klipy" && activeProvider !== "giphy") || !key)
 +        return Promise.resolve([]);
 +      return searchProvider(activeProvider, debouncedSearch(), key);
 +    },
@@ -607,13 +611,13 @@ index 0000000..1bec348
 +      : (remote.data ?? []);
 +
 +  const keyName = () =>
-+    provider() === "tenor" ? "SKYNET_TENOR_API_KEY" : "SKYNET_GIPHY_API_KEY";
++    provider() === "klipy" ? "SKYNET_KLIPY_API_KEY" : "SKYNET_GIPHY_API_KEY";
 +
 +  return (
 +    <div style={{ padding: "1rem", overflow: "auto" }}>
 +      <TextField
 +        variant="outlined"
-+        placeholder="Search GIFs; blank shows featured or trending"
++        placeholder={provider() === "klipy" ? "Search KLIPY" : "Search GIFs; blank shows featured or trending"}
 +        value={search()}
 +        onInput={(event) => setSearch(event.currentTarget.value)}
 +      />
@@ -647,8 +651,8 @@ index 0000000..1bec348
 +          Skynet to enable this provider.
 +        </p>
 +      </Show>
-+      <Show when={provider() === "tenor"}>
-+        <p aria-label="Tenor attribution">Powered by Tenor</p>
++      <Show when={provider() === "klipy"}>
++        <p aria-label="KLIPY attribution">Powered by KLIPY</p>
 +      </Show>
 +      <Show when={provider() === "giphy"}>
 +        <p aria-label="GIPHY attribution">Powered by GIPHY</p>
@@ -665,11 +669,19 @@ index 0000000..1bec348
 +      <div role="list" style={{ display: "grid", "grid-template-columns": "repeat(3, 1fr)", gap: "8px", "margin-top": "12px" }}>
 +        <For each={results()}>
 +          {(gif) => (
++            <Show
++              when={gif.adHtml}
++              fallback={
 +            <button
 +              type="button"
 +              role="listitem"
 +              aria-label="Send GIF"
-+              onClick={() => onMessage(gif.url)}
++              onClick={() => {
++                if (provider() === "klipy" && gif.slug && apiKey()) {
++                  void registerKlipyShare(apiKey()!, gif.slug, debouncedSearch()).catch(() => {});
++                }
++                onMessage(gif.url);
++              }}
 +              style={{
 +                cursor: "pointer",
 +                overflow: "hidden",
@@ -685,6 +697,17 @@ index 0000000..1bec348
 +                <video src={gif.preview} muted autoplay loop playsinline style={{ width: "100%" }} />
 +              </Show>
 +            </button>
++              }
++            >
++              <iframe
++                title="KLIPY advertisement"
++                srcdoc={gif.adHtml}
++                width={gif.adWidth ?? 250}
++                height={gif.adHeight ?? 250}
++                sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
++                style={{ border: "0", "max-width": "100%" }}
++              />
++            </Show>
 +          )}
 +        </For>
 +      </div>
@@ -700,31 +723,50 @@ index 0000000..1bec348
 +  query: string,
 +  key: string,
 +): Promise<GifResult[]> {
-+  if (provider === "tenor") {
++  if (provider === "klipy") {
 +    const params = new URLSearchParams({
-+      key,
-+      client_key: "skynet-family-chat",
-+      limit: "20",
-+          media_filter: "tinygif,gif",
-+    contentfilter: "high",
++      page: "1",
++      per_page: "24",
++      content_filter: "high",
++      format_filter: "gif,webp,mp4",
 +    });
-+    const endpoint = query ? "search" : "featured";
-+    if (query) params.set("q", query);
-+    const response = await fetch(`https://tenor.googleapis.com/v2/${endpoint}?${params}`);
-+    if (!response.ok) throw new Error(`Tenor search failed: ${response.status}`);
++    const hasQuery = Boolean(query.trim());
++    if (hasQuery) params.set("q", query);
++    const endpoint = hasQuery ? "search" : "trending";
++    const response = await fetch(
++      `https://api.klipy.com/api/v1/${encodeURIComponent(key)}/gifs/${endpoint}?${params}`,
++    );
++    if (!response.ok) throw new Error(`KLIPY search failed: ${response.status}`);
 +    const body = (await response.json()) as {
-+      results?: Array<{
-+        itemurl?: string;
-+        media_formats?: {
-+          tinygif?: { url?: string };
-+          gif?: { url?: string };
-+        };
-+      }>;
++      data?: {
++        data?: Array<{
++          type?: string;
++          slug?: string;
++          url?: string;
++          file?: Record<string, Record<string, { url?: string }>>;
++          content?: string;
++          width?: number;
++          height?: number;
++        }>;
++      };
 +    };
-+    return (body.results ?? []).flatMap((item) => {
-+      const preview = item.media_formats?.tinygif?.url ?? item.media_formats?.gif?.url;
-+      return item.itemurl && preview
-+        ? [{ url: item.itemurl, preview }]
++    return (body.data?.data ?? []).flatMap((item) => {
++      if (item.type === "ad" && item.content) {
++        return [{
++          url: "",
++          preview: "",
++          adHtml: item.content,
++          adWidth: item.width,
++          adHeight: item.height,
++        }];
++      }
++      const renditions = item.file ?? {};
++      const full = renditions.sm ?? renditions.md ?? renditions.hd ?? renditions.xs ?? {};
++      const small = renditions.xs ?? renditions.sm ?? renditions.md ?? renditions.hd ?? {};
++      const url = full.gif?.url ?? full.webp?.url ?? full.mp4?.url;
++      const preview = small.webp?.url ?? small.gif?.url ?? small.mp4?.url ?? url;
++      return url && preview
++        ? [{ url, preview, slug: item.slug, video: !full.gif?.url && !full.webp?.url && Boolean(full.mp4?.url) }]
 +        : [];
 +    });
 +  }
@@ -735,8 +777,9 @@ index 0000000..1bec348
 +    rating: "g",
 +    lang: "en",
 +  });
-+  if (query) params.set("q", query);
-+  const endpoint = query ? "search" : "trending";
++  const hasQuery = Boolean(query.trim());
++  if (hasQuery) params.set("q", query);
++  const endpoint = hasQuery ? "search" : "trending";
 +  const response = await fetch(`https://api.giphy.com/v1/gifs/${endpoint}?${params}`);
 +  if (!response.ok) throw new Error(`GIPHY search failed: ${response.status}`);
 +  const body = (await response.json()) as {
@@ -752,6 +795,31 @@ index 0000000..1bec348
 +      ? [{ url: item.url, preview, video: Boolean(media?.mp4) }]
 +      : [];
 +  });
++}
++
++function klipyCustomerId(): string {
++  const storageKey = "skynet-klipy-customer-id";
++  try {
++    const existing = window.localStorage.getItem(storageKey);
++    if (existing) return existing;
++    const generated = crypto.randomUUID();
++    window.localStorage.setItem(storageKey, generated);
++    return generated;
++  } catch {
++    return crypto.randomUUID();
++  }
++}
++
++async function registerKlipyShare(key: string, slug: string, query: string): Promise<void> {
++  const response = await fetch(
++    `https://api.klipy.com/api/v1/${encodeURIComponent(key)}/gifs/share/${encodeURIComponent(slug)}`,
++    {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ customer_id: klipyCustomerId(), q: query }),
++    },
++  );
++  if (!response.ok) throw new Error(`KLIPY share tracking failed: ${response.status}`);
 +}
 diff --git a/packages/client/components/ui/components/features/messaging/composition/picker/localGifs.ts b/packages/client/components/ui/components/features/messaging/composition/picker/localGifs.ts
 new file mode 100644

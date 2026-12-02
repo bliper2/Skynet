@@ -44,18 +44,18 @@ Open [the host panel](http://127.0.0.1:8477/) on the hosting PC or use **Host ad
 
 The control port binds to loopback. Every admin API action checks the host key. Signed-in members can read a displayed date through the same user-visibility check as the chat API. The house notice is public to visitors of this local website.
 
-## Tenor and GIPHY search
+## KLIPY and GIPHY search
 
-The GIF picker includes Skynet's local family GIFs and optional Tenor and GIPHY search. Add provider API keys to `runtime/host.env` on the host PC, then start Skynet again to rebuild the web client:
+The GIF picker includes Skynet's local family GIFs and separate KLIPY and GIPHY search tabs. Add provider API keys to `runtime/host.env` on the host PC, then start Skynet again to rebuild the web client:
 
 ```dotenv
-SKYNET_TENOR_API_KEY=your-key
+SKYNET_KLIPY_API_KEY=your-key
 SKYNET_GIPHY_API_KEY=your-key
 ```
 
-GIPHY's developer beta keys require an account and are limited to 100 API calls per hour. Tenor requires an API key, but Google stopped accepting new Tenor API clients in January 2026; use a key you already have. See the [GIPHY API quickstart](https://developers.giphy.com/docs/api/) and [Tenor quickstart](https://developers.google.com/tenor/guides/quickstart).
+Create a KLIPY API key in its Partner Panel. Testing keys are limited to 100 API requests per hour; request production access there when ready. The picker uses KLIPY's direct GIF Search and Trending API endpoints with the high content filter and shows KLIPY attribution. See the [KLIPY GIF API guide](https://docs.klipy.com/gifs-api/gifs-view-trigger-api), [KLIPY attribution and integration requirements](https://docs.klipy.com/gif-api/gifs-search-api), and [GIPHY API quickstart](https://developers.giphy.com/docs/api/).
 
-These provider keys are sent to the browser and are visible to signed-in members, so use keys restricted to the relevant API. GIF search terms and each member's IP address go directly to the selected provider. Do not publish `runtime/host.env`.
+These provider keys are sent to the browser and are visible to signed-in members, so use keys restricted to the relevant API. GIF search terms and each member's IP address go directly to the selected provider. When a KLIPY GIF is sent, Skynet also sends KLIPY the search term and a random browser ID for its share tracking. KLIPY media loads directly from its returned URLs, and its results stay in their own tab. Do not publish `runtime/host.env`.
 
 ## Features and limits
 
@@ -63,7 +63,7 @@ These provider keys are sent to the browser and are visible to signed-in members
 | --- | --- |
 | Chat | Servers, text channels, DMs, groups, replies, reactions, message editing, search, roles, invites, attachments, and per-device drafts that survive app restarts |
 | Calls | Voice rooms, camera, screen sharing, local noise suppression, and a self-hosted LiveKit media server |
-| Personalization | Avatars, profile backgrounds, themes, server emoji, local family GIFs, and optional Tenor and GIPHY search |
+| Personalization | Avatars, profile backgrounds, themes, server emoji, local family GIFs, and optional KLIPY and GIPHY search |
 | Free member limits | 500 MiB per attachment, 4,000 characters per message, 10 attachments, 200 servers per account, and up to 250 custom emoji per server |
 | Media limits | A 2560 × 1440 server ceiling. Screen share offers up to 144 FPS; device, browser, encoder, and network determine actual capture quality |
 | Website | Joining instructions, Terms of Service, community guidelines, privacy, and a host-managed notice |
