@@ -4,6 +4,12 @@ Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyon
 
 ## Start on Windows
 
+Download [Skynet-Windows-x64.exe](https://github.com/bliper2/Skynet/releases/latest) for a packaged Windows host. Docker Desktop with Linux containers must be installed and running. Open the EXE to extract its bundled source and configuration into `%LOCALAPPDATA%\Skynet` and start the services. The first launch needs internet access and several gigabytes of free disk space. The browser provides the chat interface. The EXE is unsigned.
+
+The public [Skynet website](https://bliper2.github.io/Skynet/) provides downloads and device instructions. Each family's chat runs at the HTTPS address printed by its own host.
+
+For a source checkout, use the instructions below.
+
 Install Git, stable Rust with Cargo, and Docker Desktop running Linux containers. Start Docker Desktop. The first build needs internet access to download open-source dependencies and container images.
 
 ```powershell

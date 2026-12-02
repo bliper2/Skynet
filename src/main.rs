@@ -19,6 +19,29 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const SECRETS: &str = "runtime/secrets.env";
 const ADDRESS: &str = "runtime/host.env";
 
+#[cfg(feature = "bundled")]
+fn prepare_bundle() -> Result<()> {
+    if Path::new("compose.yml").is_file() {
+        return Ok(());
+    }
+    let folder = std::path::PathBuf::from(env::var("LOCALAPPDATA")?).join("Skynet");
+    fs::create_dir_all(&folder)?;
+    let marker = folder.join("bundle-version");
+    if fs::read_to_string(&marker).ok().as_deref() != Some(env!("CARGO_PKG_VERSION")) {
+        let mut archive = tempfile::Builder::new().suffix(".zip").tempfile()?;
+        archive.write_all(include_bytes!(env!("SKYNET_BUNDLE")))?;
+        archive.flush()?;
+        run(Command::new("tar.exe")
+            .arg("-xf")
+            .arg(archive.path())
+            .arg("-C")
+            .arg(&folder))?;
+        fs::write(marker, env!("CARGO_PKG_VERSION"))?;
+    }
+    env::set_current_dir(folder)?;
+    Ok(())
+}
+
 fn run(command: &mut Command) -> Result<()> {
     let status = command.status()?;
     if !status.success() {
@@ -183,8 +206,19 @@ fn start(ip: Ipv4Addr) -> Result<()> {
 }
 
 fn main() {
-    if let Err(e) = dispatch() {
+    let result = (|| -> Result<()> {
+        #[cfg(feature = "bundled")]
+        prepare_bundle()?;
+        dispatch()
+    })();
+    if let Err(e) = &result {
         eprintln!("Skynet: {e}");
+    }
+    if cfg!(windows) && env::args().len() == 1 {
+        println!("Press Enter to close this window.");
+        let _ = std::io::stdin().read_line(&mut String::new());
+    }
+    if result.is_err() {
         std::process::exit(1);
     }
 }
@@ -192,6 +226,13 @@ fn main() {
 fn dispatch() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.first().map(String::as_str).unwrap_or("start") {
+        "extract" if args.len() == 1 => {
+            println!(
+                "Skynet files are ready in {}",
+                env::current_dir()?.display()
+            );
+            Ok(())
+        }
         "start" if args.len() <= 2 => start(lan_ip(args.get(1).map(String::as_str))?),
         "configure" if args.len() <= 2 => configure(lan_ip(args.get(1).map(String::as_str))?),
         "invite" if args.len() == 1 => {
