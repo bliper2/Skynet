@@ -195,6 +195,7 @@ a:focus-visible, button:focus-visible {
 .download-info .eyebrow { margin-bottom: 5px; color: #728078; font-size: 8px; }
 .download-info h3 { margin: 0 0 3px; font-size: 17px; letter-spacing: -.03em; }
 .download-info > p:last-child { max-width: 365px; margin: 0; color: #66746d; font-size: 11px; line-height: 1.6; }
+.download-note { margin: 14px 0 0; color: #66746d; font-size: 12px; line-height: 1.6; }
 .download-btn { min-width: 114px; min-height: 40px; padding: 9px 13px; color: #fff; background: var(--ink); border-radius: 5px; font-size: 11px; }
 .download-btn:hover { color: #fff; background: #31454a; transform: translateY(-2px); box-shadow: 0 5px 0 rgba(26,36,43,.15); }
 .download-btn:active { transform: translateY(1px); box-shadow: none; }

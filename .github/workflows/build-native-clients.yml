@@ -13,6 +13,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch public web client sources
+        shell: pwsh
+        run: |
+          git submodule update --init -- client
+          git -C client submodule update --init -- packages/stoat.js packages/solid-livekit-components
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Install Tauri CLI
@@ -20,11 +25,28 @@ jobs:
       - name: Build Windows installer
         working-directory: desktop/src-tauri
         run: cargo tauri build
-      - name: Upload Windows installer
+      - name: Package Windows host launcher
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - name: Collect Windows release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path target/release-assets | Out-Null
+          $installer = Get-ChildItem desktop/src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          if (-not $installer) { throw 'Tauri Windows installer was not produced' }
+          Copy-Item -LiteralPath $installer.FullName -Destination target/release-assets/Skynet-Client-Windows.exe
+      - name: Upload Windows host launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skynet-Windows-Host
+          path: target/release-assets/Skynet-Windows-x64.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Windows client installer
         uses: actions/upload-artifact@v4
         with:
           name: Skynet-Windows-Client
-          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          path: target/release-assets/Skynet-Client-Windows.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -59,10 +81,55 @@ jobs:
       - name: Build Android APK
         working-directory: desktop/src-tauri
         run: cargo tauri android build --apk --debug --target aarch64 --ci
+      - name: Collect Android APK
+        run: |
+          mkdir -p target/release-assets
+          apk=$(find desktop/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)
+          test -n "$apk"
+          cp "$apk" target/release-assets/Skynet-Android.apk
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Skynet-Android-APK
-          path: desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: target/release-assets/Skynet-Android.apk
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    runs-on: ubuntu-latest
+    needs: [windows, android]
+    permissions:
+      contents: write
+    steps:
+      - name: Download release packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Skynet-*
+          path: release-assets
+          merge-multiple: true
+      - name: Create checksums
+        working-directory: release-assets
+        run: sha256sum Skynet-Windows-x64.exe Skynet-Client-Windows.exe Skynet-Android.apk > SHA256SUMS.txt
+      - name: Publish latest GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          Skynet's website, self-hosted Windows server, Windows client, and Android client built from this GitHub commit.
+
+          - `Skynet-Windows-x64.exe`: starts the family chat server on a Windows PC; Docker Desktop is required.
+          - `Skynet-Client-Windows.exe`: Windows app that connects to that server over the home network.
+          - `Skynet-Android.apk`: Android app for connecting to that server. This automated build is debug-signed.
+          - `SHA256SUMS.txt`: SHA-256 checksums for the packages.
+
+          The website and packages are built from the same source revision. To install a newer server or client build, download and replace the local file from this release.
+          EOF
+          gh release create "build-${BUILD_NUMBER}" \
+            release-assets/Skynet-Windows-x64.exe \
+            release-assets/Skynet-Client-Windows.exe \
+            release-assets/Skynet-Android.apk \
+            release-assets/SHA256SUMS.txt \
+            --title "Skynet build ${BUILD_NUMBER}" \
+            --notes-file release-notes.md \
+            --latest

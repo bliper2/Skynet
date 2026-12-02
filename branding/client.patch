@@ -30,6 +30,62 @@ index d0b8ea5..31eb62c 100644
            <Match when={props.message.content && !isOnlyGIF()}>
              <BreakText>
                <Markdown content={props.message.content!} />
+diff --git a/packages/client/components/app/interface/settings/server/Overview.tsx b/packages/client/components/app/interface/settings/server/Overview.tsx
+index 4d4e24c..f033178 100644
+--- a/packages/client/components/app/interface/settings/server/Overview.tsx
++++ b/packages/client/components/app/interface/settings/server/Overview.tsx
+@@ -222,6 +222,14 @@ export default function ServerOverview(props: ServerSettingsProps) {
+     <Column gap="xl">
+       <form onSubmit={submit}>
+         <Column>
++          <Text class="title" size="small">
++            <Trans>Server identity</Trans>
++          </Text>
++          <Text class="label">
++            <Trans>
++              Set the name, picture, banner, and description your family sees.
++            </Trans>
++          </Text>
+           <Form2.FileInput
+             control={editGroup.controls.icon}
+             accept="image/*"
+@@ -272,7 +280,13 @@ export default function ServerOverview(props: ServerSettingsProps) {
+             placeholder={t`This server is about...`}
+           />
+           <Text class="title" size="small">
+-            <Trans>System message channels</Trans>
++            <Trans>Member activity</Trans>
++          </Text>
++          <Text class="label">
++            <Trans>
++              Choose where join, leave, kick, and ban notices appear in this
++              server.
++            </Trans>
+           </Text>
+           <Column>
+             <Form2.Select
+diff --git a/packages/client/components/app/interface/settings/user/Advanced.tsx b/packages/client/components/app/interface/settings/user/Advanced.tsx
+index 538e21e..11ea46f 100644
+--- a/packages/client/components/app/interface/settings/user/Advanced.tsx
++++ b/packages/client/components/app/interface/settings/user/Advanced.tsx
+@@ -16,17 +16,6 @@ export default function AdvancedSettings() {
+   return (
+     <Column gap="xl">
+       <Column>
+-        <Checkbox
+-          checked={state.settings.getValue("appearance:compact_mode")}
+-          onChange={(e) =>
+-            state.settings.setValue(
+-              "appearance:compact_mode",
+-              e.currentTarget.checked,
+-            )
+-          }
+-        >
+-          Compact mode
+-        </Checkbox>
+         <Checkbox
+           checked={state.settings.getValue("advanced:copy_id")}
+           onChange={(e) =>
 diff --git a/packages/client/components/app/interface/settings/user/account/UserSummary.tsx b/packages/client/components/app/interface/settings/user/account/UserSummary.tsx
 index a99d435..eff10a9 100644
 --- a/packages/client/components/app/interface/settings/user/account/UserSummary.tsx
@@ -59,10 +115,149 @@ index a99d435..eff10a9 100644
                    },
                  }}
 diff --git a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
-index 89790ec..acebeb6 100644
+index 89790ec..fdd78c5 100644
 --- a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 +++ b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
-@@ -444,6 +444,7 @@ function EmojiPack(props: { pack: UnicodeEmojiPacks }) {
+@@ -35,6 +35,15 @@ import {
+ 
+ import MDPalette from "@material-design-icons/svg/outlined/palette.svg?component-solid";
+ 
++const THEME_PRESETS = [
++  { name: "Skynet Coral", accent: "#f26f59", variant: "tonal_spot" },
++  { name: "Ocean", accent: "#4d9de0", variant: "vibrant" },
++  { name: "Forest", accent: "#35a87f", variant: "content" },
++  { name: "Violet", accent: "#9163d3", variant: "expressive" },
++  { name: "Amber", accent: "#d69b32", variant: "fruit_salad" },
++  { name: "Slate", accent: "#607080", variant: "monochrome" },
++] as const;
++
+ /**
+  * All appearance options for the client
+  */
+@@ -57,9 +66,10 @@ export function AppearanceMenu() {
+     <Column gap="lg">
+       <MessagePreview>
+         <Text>
+-          Welcome to the new appearance menu, custom themes are not available
+-          just yet but we are looking for feedback on how to best implement
+-          them!
++          <Trans>
++            Pick a palette, tune contrast, and adjust chat density. Changes are
++            applied immediately and saved on this device.
++          </Trans>
+         </Text>
+       </MessagePreview>
+ 
+@@ -92,22 +102,30 @@ export function AppearanceMenu() {
+           </Button>
+         </Row>
+ 
+-        {/* <Row gap="xs justify="stretch">
+-          <Button
+-            group="connected-start"
+-            groupActive={state.theme.preset === "stoat"}
+-            onPress={() => state.theme.setPreset("stoat")}
+-          >
+-            <Trans>Stoat</Trans>
+-          </Button>
+-          <Button
+-            group="connected-end"
+-            groupActive={state.theme.preset === "you"}
+-            onPress={() => state.theme.setPreset("you")}
+-          >
+-            <Trans>Material You</Trans>
+-          </Button>
+-        </Row> */}
++        <Text class="label">
++          <Trans>Theme palettes</Trans>
++        </Text>
++        <Row align justify wrap gap="xs">
++          <For each={THEME_PRESETS}>
++            {(preset) => (
++              <Button
++                size="sm"
++                bg={preset.accent}
++                group="standard"
++                groupActive={
++                  state.theme.m3Accent === preset.accent &&
++                  state.theme.m3Variant === preset.variant
++                }
++                onPress={() => {
++                  state.theme.setM3Accent(preset.accent);
++                  state.theme.setM3Variant(preset.variant);
++                }}
++              >
++                {preset.name}
++              </Button>
++            )}
++          </For>
++        </Row>
+ 
+         <Show when={state.theme.preset === "you"}>
+           <Row align justify wrap>
+@@ -346,19 +364,19 @@ export function AppearanceMenu() {
+             (state.theme.messageSize = event.currentTarget.value)
+           }
+         />
+-      </Column>
+ 
+-      <Text class="label">
+-        <Trans>Message Group Spacing</Trans>
+-      </Text>
+-      <Slider
+-        min={0}
+-        max={16}
+-        value={state.theme.messageGroupSpacing}
+-        onInput={(event) =>
+-          (state.theme.messageGroupSpacing = event.currentTarget.value)
+-        }
+-      />
++        <Text class="label">
++          <Trans>Message Group Spacing</Trans>
++        </Text>
++        <Slider
++          min={0}
++          max={16}
++          value={state.theme.messageGroupSpacing}
++          onInput={(event) =>
++            (state.theme.messageGroupSpacing = event.currentTarget.value)
++          }
++        />
++      </Column>
+ 
+       <FloatingSelect
+         label={t`Interface Font`}
+@@ -394,6 +412,29 @@ export function AppearanceMenu() {
+         </For>
+       </FloatingSelect>
+ 
++      <Column>
++        <Text class="title" size="small">
++          <Trans>Chat layout</Trans>
++        </Text>
++        <Checkbox
++          checked={state.settings.getValue("appearance:compact_mode")}
++          onChange={(event) =>
++            state.settings.setValue(
++              "appearance:compact_mode",
++              event.currentTarget.checked,
++            )
++          }
++        >
++          <Trans>Use compact message spacing</Trans>
++        </Checkbox>
++        <Text class="label">
++          <Trans>
++            Show more messages at once. Fine-tune the space between messages
++            above.
++          </Trans>
++        </Text>
++      </Column>
++
+       <Column>
+         <Text class="title" size="small">
+           <Trans>Chat Input</Trans>
+@@ -444,6 +485,7 @@ function EmojiPack(props: { pack: UnicodeEmojiPacks }) {
          <UnicodeEmoji emoji="🤨" pack={props.pack} />
          <UnicodeEmoji emoji="🤔" pack={props.pack} />
          <Switch>
