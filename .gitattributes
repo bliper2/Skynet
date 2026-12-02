@@ -1,0 +1,9 @@
+* text=auto
+*.patch text eol=lf whitespace=-blank-at-eol
+*.sh text eol=lf
+*.svg text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.cmd text eol=crlf
+*.jpg binary
+*.png binary

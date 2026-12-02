@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Optional Skynet browser verification",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "livekit-client": "2.26.2",
+    "playwright-core": "1.65.2"
+  }
+}

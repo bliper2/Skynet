@@ -1,0 +1,30 @@
+[hosts]
+app = "https://@HOST@:8443"
+api = "https://@HOST@:8443/api"
+events = "wss://@HOST@:8443/ws"
+autumn = "https://@HOST@:8443/autumn"
+january = "https://@HOST@:8443/january"
+
+[hosts.livekit]
+worldwide = "wss://@HOST@:8443/livekit"
+
+[api.registration]
+invite_only = true
+
+[api.livekit.nodes.worldwide]
+url = "http://livekit:7880"
+lat = 0.0
+lon = 0.0
+
+[features]
+webhooks_enabled = true
+
+[features.legal_links]
+terms_of_service = "https://@HOST@:8443/welcome/terms.html"
+guidelines = "https://@HOST@:8443/welcome/guidelines.html"
+privacy_policy = "https://@HOST@:8443/welcome/privacy.html"
+
+[features.limits.global]
+new_user_hours = 0
+server_emoji = 250
+body_limit_size = 536870912

@@ -1,0 +1,55 @@
+{
+	auto_https disable_redirects
+	default_sni {$SKYNET_IP}
+}
+https://{$SKYNET_IP}:8443 {
+	tls internal
+	encode zstd gzip
+	header X-Content-Type-Options nosniff
+
+	redir /welcome /welcome/ 308
+	redir /host-admin http://127.0.0.1:8477/ 302
+	handle /skynet/notice {
+		reverse_proxy admin:8477
+	}
+	@member path_regexp member ^/skynet/members/([0-7][0-9A-HJKMNP-TV-Z]{25})$
+	handle @member {
+		route {
+			forward_auth api:14702 {
+				uri /users/{re.member.1}
+			}
+			reverse_proxy admin:8477
+		}
+	}
+	handle_path /welcome/* {
+		root * /srv/site
+		file_server
+	}
+	handle /.well-known/stoat {
+		header Content-Type application/json
+		respond `{"api":"https://{$SKYNET_IP}:8443/api"}`
+	}
+	@api path /api /api/*
+	handle @api {
+		uri strip_prefix /api
+		reverse_proxy api:14702 {
+			header_down Location "^/" "/api/"
+		}
+	}
+	handle /ws {
+		rewrite * /
+		reverse_proxy events:14703
+	}
+	handle_path /autumn/* {
+		reverse_proxy autumn:14704
+	}
+	handle_path /january/* {
+		reverse_proxy january:14705
+	}
+	handle_path /livekit/* {
+		reverse_proxy livekit:7880
+	}
+	handle {
+		reverse_proxy web:5000
+	}
+}

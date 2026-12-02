@@ -1,0 +1,75 @@
+# Skynet
+
+Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyone connects with a browser on the same Wi-Fi or wired network. The chat engine and host tools are Rust. The browser interface is adapted from Stoat for Web, with its real channel layout, controls, animations, and messaging code.
+
+## Start on Windows
+
+Install Git, stable Rust with Cargo, and Docker Desktop running Linux containers. Start Docker Desktop. The first build needs internet access to download open-source dependencies and container images.
+
+```powershell
+git clone https://github.com/bliper2/Skynet.git
+cd Skynet
+cargo run --locked -- start
+```
+
+You can also double-click **Start Skynet.cmd** in the checkout. The launcher fetches the web source and its required public submodules, creates local keys, builds the app, and prints the HTTPS address. It binds to your private IPv4 address. If your PC has a VPN or more than one adapter, specify your home address with `cargo run --locked -- start 192.168.1.10`. Reserve the host IP in your router to keep browser logins and bookmarks stable.
+
+1. Open the printed URL ending in `/welcome/` for the website. The chat is at the same address on `/`.
+2. Copy **only** `runtime/Skynet-home.crt` directly to each participating device, including the host browser. Compare the SHA-256 file hash with the host over a separate trusted channel. On Windows, run `certutil -hashfile runtime\Skynet-home.crt SHA256` on the host and the same command on the transferred file. The welcome website includes device-specific trust instructions at `/welcome/setup.html`. The private CA key stays in the Caddy volume.
+3. Open **New Invite.cmd** or run `cargo run --locked -- invite` for each new account. Each code is for registration. No mail server is configured, so a unique email-shaped sign-in name such as `alex@example.test` is sufficient. Save your password.
+4. Create an account and choose **Create a group or server**. Use the channel menu to create a server invite for your brothers. Make a voice channel, join it, and allow microphone access.
+5. Keep the PC awake and Docker running. The app can be installed from a compatible browser as a PWA.
+
+The PC publishes TCP 8443 for the site, chat, and signaling, UDP 7882 for media, and TCP 7881 as the media fallback. Allow Docker Desktop through the firewall on the household network. Use the main network if the guest Wi-Fi isolates devices. Router port forwarding is unnecessary.
+
+## Host admin
+
+Open [the host panel](http://127.0.0.1:8477/) on the hosting PC or use **Host admin (host PC)** on the app home or website. Enter the value after the equals sign in `runtime/admin.env`. Keep this file on the host.
+
+- Find a username, set **Member since** to a date such as **2015-01-01**, and save. Reopen the profile to see the new date. **Reset** restores the date derived from the original account ID. Chat timestamps, server join dates, permissions, and the original registration date are preserved.
+- Create one-time registration codes without using a terminal.
+- Set or clear a house notice displayed on the website and app home.
+
+The control port binds to loopback. Every admin API action checks the host key. Signed-in members can read a displayed date through the same user-visibility check as the chat API. The house notice is public to visitors of this local website.
+
+## Features and limits
+
+| Feature | Included |
+| --- | --- |
+| Chat | Servers, text channels, DMs, groups, replies, reactions, message editing, search, roles, invites, and attachments |
+| Calls | Voice rooms, camera, screen sharing, local noise suppression, and a self-hosted LiveKit media server |
+| Personalization | Avatars, profile backgrounds, themes, server emoji, and a local animated GIF picker |
+| Free member limits | 500 MiB per attachment, 4,000 characters per message, 10 attachments, 200 servers per account, and up to 250 custom emoji per server |
+| Media limits | A 3840 × 2160 server ceiling for video and screen share. Device, browser, client quality settings, and network determine actual capture quality |
+| Website | Joining instructions, Terms of Service, community guidelines, privacy, and a host-managed notice |
+
+Accounts have the same limits from day one. Skynet provides local equivalents to common Nitro perks. Discord subscriptions, boosts, Discord accounts, its store, and its public network are separate services. Third-party embeds and optional remote emoji styles may require internet access. Stored messages and DMs are accessible to the PC operator.
+
+## Operations
+
+```powershell
+cargo run --locked -- status
+cargo run --locked -- stop
+cargo run --locked -- start
+```
+
+Stopping the stack retains its data. For recovery, back up the private `runtime` directory and the Compose project's named volumes together while stopped. In particular, the file encryption key and object storage must be restored together. Never publish the runtime folder. Volume deletion also removes the database, uploads, and certificate authority. After an IP change, start again with the new LAN IP and give the family the new URL.
+
+## Source and verification
+
+[Source provenance and asset licenses](SOURCES.md) lists the upstream repositories, pinned versions, website references, and image credit. The `engine` submodule points to the Rust backend source used by the official images. The `client` submodule plus [the client patch](branding/client.patch) reproduces Skynet’s web client. The [host launcher](src/main.rs) and [admin service](admin/src/main.rs) are Rust.
+
+Run `cargo test --locked` for the launcher. The admin image runs its date tests during its build. To run end-to-end tests, stop the family stack first because both projects use the same ports. The following commands create a separate Compose project with its own database, files, and CA. The tests create disposable accounts.
+
+```powershell
+cargo run --locked -- configure
+docker compose -p skynet-check --env-file runtime/secrets.env --env-file runtime/host.env up -d --build --wait
+python tests/smoke.py --browser-fixture
+npm ci --prefix tests
+$env:SKYNET_BROWSER = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+node tests/browser.cjs
+docker compose -p skynet-check --env-file runtime/secrets.env --env-file runtime/host.env stop
+cargo run --locked -- start
+```
+
+The browser check signs two users in with external HTTP requests blocked, sends a message through the composer, and checks media packets on both ends with simulated devices.

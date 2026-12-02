@@ -1,0 +1,6 @@
+[submodule "engine"]
+	path = engine
+	url = https://github.com/stoatchat/stoatchat.git
+[submodule "client"]
+	path = client
+	url = https://github.com/stoatchat/for-web.git

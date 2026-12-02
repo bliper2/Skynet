@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101315" />
+    <title>Device setup · Skynet</title>
+    <link rel="icon" href="/welcome/static/broadcast.svg" />
+    <link rel="stylesheet" href="/welcome/static/bootstrap.min.css" />
+    <link rel="stylesheet" href="/welcome/static/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="container frame">
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/welcome/"
+          ><img src="/welcome/static/broadcast.svg" alt="" />Skynet</a
+        >
+        <div class="navlinks">
+          <a href="/welcome/#connect">How to join</a
+          ><a class="navchat" href="/"
+            >Open chat <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="container frame policy" id="main">
+      <a href="/welcome/">← Home</a>
+      <h1>Device setup</h1>
+      <p class="lead">
+        Ask the host for the Skynet address, a one-time account code, and the
+        public certificate named <code>Skynet-home.crt</code>.
+      </p>
+      <h2>Verify the certificate</h2>
+      <p>
+        Accept the certificate directly from your host. A trusted root can vouch
+        for websites on your device. Compare its SHA-256 file hash with the
+        host over a separate trusted channel before importing it.
+      </p>
+      <h2>Windows</h2>
+      <p>
+        Double-click the file, choose
+        <strong
+          >Install Certificate → Current User → Place all certificates in the
+          following store</strong
+        >, and select <strong>Trusted Root Certification Authorities</strong>.
+        Reopen your browser.
+      </p>
+      <h2>iPhone or iPad</h2>
+      <p>
+        Open the certificate, then install its downloaded profile in Settings.
+        Under <strong>General → About → Certificate Trust Settings</strong>,
+        enable full trust for the root you just verified.
+      </p>
+      <h2>Android</h2>
+      <p>
+        Search Settings for <strong>Install a certificate</strong>, choose
+        <strong>CA certificate</strong>, and select the verified file. Use
+        Chrome on the same Wi-Fi. Menus vary by device.
+      </p>
+      <h2>macOS</h2>
+      <p>
+        Open the file in Keychain Access, add it to your login keychain, then
+        open its Trust settings and allow it for SSL. Relaunch your browser.
+      </p>
+      <h2>Open the app</h2>
+      <p>
+        Visit the exact HTTPS address from the host, select
+        <a href="/login/create">Create account</a>, and enter your code. Allow
+        microphone access when joining a voice channel. Use another server
+        invite to join a brother’s existing server. If you leave this household,
+        you can remove the Skynet certificate from the same trust settings.
+      </p>
+    </main>
+    <footer class="container frame">
+      <a class="brand" href="/welcome/"
+        ><img src="/welcome/static/broadcast.svg" alt="" />Skynet</a
+      >
+      <nav aria-label="About Skynet">
+        <a href="/welcome/terms.html">Terms of Service</a
+        ><a href="/welcome/guidelines.html">Guidelines</a
+        ><a href="/welcome/privacy.html">Privacy</a
+        ><a href="/host-admin">Host admin (host PC)</a
+        ><a href="https://github.com/bliper2/Skynet">Source ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

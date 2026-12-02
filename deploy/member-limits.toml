@@ -1,0 +1,18 @@
+[features.limits.@TIER@]
+outgoing_friend_requests = 20
+bots = 10
+message_length = 4000
+message_attachments = 10
+servers = 200
+voice_quality = 48000
+video = true
+video_resolution = [3840, 2160]
+video_aspect_ratio = [0.1, 10.0]
+
+[features.limits.@TIER@.file_upload_size_limit]
+attachments = 524288000
+avatars = 10485760
+backgrounds = 16777216
+icons = 10485760
+banners = 16777216
+emojis = 4194304

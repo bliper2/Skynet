@@ -1,0 +1,149 @@
+name: skynet
+
+x-rust: &rust
+  restart: unless-stopped
+  env_file: ./runtime/secrets.env
+  environment:
+    REVOLT__HOSTS__APP: "https://${SKYNET_IP}:8443"
+  volumes:
+    - ./runtime/Revolt.toml:/Revolt.toml:ro
+  depends_on:
+    database: { condition: service_healthy }
+    redis: { condition: service_started }
+    rabbit: { condition: service_healthy }
+
+services:
+  database:
+    image: mongo:8@sha256:a387ca714af4a646dc05ae2006998315875726f93be45fe83be5f7076b636afa
+    restart: unless-stopped
+    volumes: [db:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.runCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 6s
+      timeout: 10s
+      retries: 15
+  redis:
+    image: valkey/valkey:9-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    restart: unless-stopped
+    volumes: [cache:/data]
+  rabbit:
+    image: rabbitmq:4@sha256:081a2fa04e33290157429b45fd6ec58ac4ed4007d7851fdc33d9d18f626699d7
+    restart: unless-stopped
+    hostname: rabbit
+    volumes: [queue:/var/lib/rabbitmq]
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbituser
+      RABBITMQ_DEFAULT_PASS: ${REVOLT__RABBIT__PASSWORD}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 8s
+      timeout: 10s
+      retries: 15
+  minio:
+    image: pgsty/silo@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
+    command: server /data
+    restart: unless-stopped
+    volumes: [files:/data]
+    environment:
+      MINIO_ROOT_USER: minioautumn
+      MINIO_ROOT_PASSWORD: ${REVOLT__FILES__S3__SECRET_ACCESS_KEY}
+      MINIO_DOMAIN: minio
+    networks:
+      default:
+        aliases: [revolt-uploads.minio]
+  createbuckets:
+    image: pgsty/mc@sha256:b532278b7a3747dbab6fe45eebb40a653efa704e6758e24e9d9ec54fc96c1800
+    depends_on: [minio]
+    environment:
+      S3_PASSWORD: ${REVOLT__FILES__S3__SECRET_ACCESS_KEY}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        until mc alias set local http://minio:9000 minioautumn "$$S3_PASSWORD" && mc ready local; do sleep 2; done
+        mc mb --ignore-existing local/revolt-uploads
+  api:
+    <<: *rust
+    image: ghcr.io/stoatchat/api:v0.16.5
+  events:
+    <<: *rust
+    image: ghcr.io/stoatchat/events:v0.16.5
+  autumn:
+    <<: *rust
+    image: ghcr.io/stoatchat/file-server:v0.16.5
+    depends_on:
+      createbuckets: { condition: service_completed_successfully }
+      database: { condition: service_healthy }
+  january:
+    <<: *rust
+    image: ghcr.io/stoatchat/proxy:v0.16.5
+  crond:
+    <<: *rust
+    image: ghcr.io/stoatchat/crond:v0.16.5
+  pushd:
+    <<: *rust
+    image: ghcr.io/stoatchat/pushd:v0.16.5
+  voice-ingress:
+    <<: *rust
+    image: ghcr.io/stoatchat/voice-ingress:v0.16.5
+  livekit:
+    image: ghcr.io/stoatchat/livekit-server:v1.9.14
+    restart: unless-stopped
+    depends_on: [redis]
+    environment:
+      LIVEKIT_CONFIG: |
+        rtc:
+          use_external_ip: false
+          node_ip: ${SKYNET_IP}
+          tcp_port: 7881
+          udp_port: 7882
+        redis:
+          address: redis:6379
+        keys:
+          "${REVOLT__API__LIVEKIT__NODES__WORLDWIDE__KEY}": "${REVOLT__API__LIVEKIT__NODES__WORLDWIDE__SECRET}"
+        webhook:
+          api_key: "${REVOLT__API__LIVEKIT__NODES__WORLDWIDE__KEY}"
+          urls: ["http://voice-ingress:8500/worldwide"]
+    ports:
+      - "${SKYNET_IP}:7881:7881/tcp"
+      - "${SKYNET_IP}:7882:7882/udp"
+  web:
+    image: skynet-web:local
+    pull_policy: never
+    build:
+      context: ./client
+      dockerfile: ../deploy/client.Dockerfile
+      additional_contexts:
+        branding: ./branding
+    restart: unless-stopped
+    environment:
+      VITE_HOST: "${SKYNET_IP}:8443"
+      VITE_API_URL: "https://${SKYNET_IP}:8443/api"
+      VITE_RNNOISE_WORKLET_CDN_URL: "https://${SKYNET_IP}:8443/welcome/static/"
+  admin:
+    image: skynet-admin:local
+    pull_policy: never
+    build: ./admin
+    restart: unless-stopped
+    env_file: ./runtime/admin.env
+    depends_on:
+      database: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8477:8477"
+  caddy:
+    image: caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    restart: unless-stopped
+    environment:
+      SKYNET_IP: ${SKYNET_IP}
+    ports:
+      - "${SKYNET_IP}:8443:8443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+      - caddy:/data
+
+volumes:
+  db:
+  cache:
+  queue:
+  files:
+  caddy:

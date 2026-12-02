@@ -1,0 +1,452 @@
+diff --git a/packages/client/components/app/interface/channels/text/Message.tsx b/packages/client/components/app/interface/channels/text/Message.tsx
+index d0b8ea5..31eb62c 100644
+--- a/packages/client/components/app/interface/channels/text/Message.tsx
++++ b/packages/client/components/app/interface/channels/text/Message.tsx
+@@ -1,3 +1,4 @@
++import { localGif } from "@revolt/ui/components/features/messaging/composition/picker/localGifs";
+ import {
+   Accessor,
+   createContext,
+@@ -384,6 +385,9 @@ export function Message(props: Props) {
+           <Match when={props.editing}>
+             <EditMessage message={props.message} />
+           </Match>
++          <Match when={localGif(props.message.content)}>
++            {name => <img src={`/welcome/static/gifs/${name()}.gif`} alt={`${name()} GIF`} width="112" height="112" />}
++          </Match>
+           <Match when={props.message.content && !isOnlyGIF()}>
+             <BreakText>
+               <Markdown content={props.message.content!} />
+diff --git a/packages/client/components/app/interface/settings/user/account/UserSummary.tsx b/packages/client/components/app/interface/settings/user/account/UserSummary.tsx
+index a99d435..eff10a9 100644
+--- a/packages/client/components/app/interface/settings/user/account/UserSummary.tsx
++++ b/packages/client/components/app/interface/settings/user/account/UserSummary.tsx
+@@ -1,3 +1,4 @@
++import { memberSince } from "@revolt/ui/components/features/profiles/memberSince";
+ import { Show } from "solid-js";
+ 
+ import { User } from "stoat.js";
+@@ -16,6 +17,7 @@ export function UserSummary(props: {
+   onEdit?: () => void;
+ }) {
+   const dayjs = useTime();
++  const since = memberSince(() => props.user);
+   const bannerStyle = () =>
+     props.bannerUrl
+       ? {
+@@ -58,8 +60,8 @@ export function UserSummary(props: {
+                   tooltip: {
+                     placement: "top",
+                     // todo
+-                    content: dayjs(props.user.createdAt).format(
+-                      "[Account created] Do MMMM YYYY [at] HH:mm",
++                    content: dayjs(since()).format(
++                      "[Member since] Do MMMM YYYY",
+                     ),
+                   },
+                 }}
+diff --git a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+index 89790ec..acebeb6 100644
+--- a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
++++ b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+@@ -444,6 +444,7 @@ function EmojiPack(props: { pack: UnicodeEmojiPacks }) {
+         <UnicodeEmoji emoji="🤨" pack={props.pack} />
+         <UnicodeEmoji emoji="🤔" pack={props.pack} />
+         <Switch>
++          <Match when={props.pack === "native"}>Device emoji</Match>
+           <Match when={props.pack === "fluent-3d"}>Fluent 3D</Match>
+           <Match when={props.pack === "fluent-color"}>Fluent Color</Match>
+           <Match when={props.pack === "fluent-flat"}>Fluent Flat</Match>
+diff --git a/packages/client/components/auth/src/AuthPage.tsx b/packages/client/components/auth/src/AuthPage.tsx
+index dbd8225..909ec53 100644
+--- a/packages/client/components/auth/src/AuthPage.tsx
++++ b/packages/client/components/auth/src/AuthPage.tsx
+@@ -27,10 +27,10 @@ import { useState } from "@revolt/state";
+ import { IconButton, Symbol } from "@revolt/ui";
+ 
+ import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
+-import { AppUpsell } from "./AppUpsell";
++
+ import { BubbleMood, BubbleProvider, FlowBase, FlowBubble } from "./flows/Flow";
+ 
+-import Bluesky from "./flows/bluesky.svg?component-solid";
++
+ import GitHub from "./flows/github.svg?component-solid";
+ 
+ const root = css({
+@@ -78,7 +78,7 @@ const Hero = styled("section", {
+     padding: "clamp(32px, 4vw, 62px)",
+     color: "#fff",
+     background:
+-      "linear-gradient(145deg, #33294b 0%, #262038 62%, #211b31 100%)",
++      "linear-gradient(0deg, rgba(0,0,0,.68), transparent 75%), url(/welcome/static/orbit.jpg) center / cover",
+     borderRadius: "clamp(28px, 3vw, 48px)",
+ 
+     "@media (max-width: 980px)": {
+@@ -508,7 +508,7 @@ export function AuthPage(props: { children: JSX.Element }) {
+           <Brand aria-hidden="true">
+             <Wordmark />
+           </Brand>
+-          <AppUpsell />
++          <div style={{ "margin-top": "auto", position: "relative" }}><h2 style={{ "font-size": "clamp(42px, 5vw, 88px)", "line-height": 1, "letter-spacing": "-0.05em" }}>Family frequency.</h2><a style={{ color: "white" }} href="/welcome/">About this server ↗</a></div>
+         </Hero>
+ 
+         <Content>
+@@ -541,7 +541,7 @@ export function AuthPage(props: { children: JSX.Element }) {
+                 fallback={
+                   <>
+                     <span>
+-                      <Trans>New to Stoat?</Trans>
++                      <Trans>New to Skynet?</Trans>
+                     </span>
+                     <A href="/login/create">
+                       <Trans>Create account</Trans>
+@@ -633,31 +633,24 @@ export function AuthPage(props: { children: JSX.Element }) {
+ 
+           <Footer>
+             <nav aria-label="Legal">
+-              <a href="https://stoat.chat/terms" target="_blank">
++              <a href="/welcome/terms.html" target="_blank">
+                 <Trans>Terms</Trans>
+               </a>
+-              <a href="https://stoat.chat/privacy" target="_blank">
++              <a href="/welcome/privacy.html" target="_blank">
+                 <Trans>Privacy</Trans>
+               </a>
+-              <a href="https://support.stoat.chat/" target="_blank">
+-                <Trans>Help</Trans>
++              <a href="/welcome/guidelines.html" target="_blank">
++                <Trans>Guidelines</Trans>
+               </a>
+             </nav>
+             <Socials aria-label="Social links">
+               <a
+-                href="https://github.com/stoatchat"
++                href="https://github.com/bliper2/Skynet"
+                 target="_blank"
+                 aria-label="GitHub"
+               >
+                 <GitHub width={20} height={20} />
+               </a>
+-              <a
+-                href="https://bsky.app/profile/stoat.chat"
+-                target="_blank"
+-                aria-label="Bluesky"
+-              >
+-                <Bluesky width={20} height={20} />
+-              </a>
+             </Socials>
+           </Footer>
+         </Content>
+diff --git a/packages/client/components/auth/src/flows/FlowConfirmReset.tsx b/packages/client/components/auth/src/flows/FlowConfirmReset.tsx
+index a9f167b..aa0efaa 100644
+--- a/packages/client/components/auth/src/flows/FlowConfirmReset.tsx
++++ b/packages/client/components/auth/src/flows/FlowConfirmReset.tsx
+@@ -35,7 +35,7 @@ export default function FlowConfirmReset() {
+   return (
+     <>
+       <FlowTitle
+-        subtitle={<Trans>Choose a new password for your Stoat account.</Trans>}
++        subtitle={<Trans>Choose a new password for your Skynet account.</Trans>}
+       >
+         <Trans>Reset password</Trans>
+       </FlowTitle>
+diff --git a/packages/client/components/auth/src/flows/FlowCreate.tsx b/packages/client/components/auth/src/flows/FlowCreate.tsx
+index 42ec2ce..03dfbe1 100644
+--- a/packages/client/components/auth/src/flows/FlowCreate.tsx
++++ b/packages/client/components/auth/src/flows/FlowCreate.tsx
+@@ -47,7 +47,7 @@ function EmailPrivacyHint() {
+           </Trans>
+         </p>
+         <a
+-          href="https://stoat.chat/privacy"
++          href="/welcome/privacy.html"
+           target="_blank"
+           rel="noopener noreferrer"
+           tabIndex={-1} // redundant for kb nav -> another link in footer
+@@ -101,7 +101,7 @@ export default function FlowCreate() {
+       <FlowTitle
+         subtitle={<Trans>Set up your account and make yourself at home.</Trans>}
+       >
+-        <Trans>Join Stoat</Trans>
++        <Trans>Join Skynet</Trans>
+       </FlowTitle>
+       <Form onSubmit={create} captcha={config.features.captcha.key}>
+         <Fields
+diff --git a/packages/client/components/client/index.tsx b/packages/client/components/client/index.tsx
+index 51901bc..22d0697 100644
+--- a/packages/client/components/client/index.tsx
++++ b/packages/client/components/client/index.tsx
+@@ -42,7 +42,7 @@ export function ClientContext(props: {
+ 
+   let fetchedChangelog = false;
+   createEffect(() => {
+-    if (!controller.isLoggedIn() || fetchedChangelog) return;
++    if (!instance.isStoat || !controller.isLoggedIn() || fetchedChangelog) return;
+     fetchedChangelog = true;
+ 
+     fetchLatestChangelog().then((changelog) => {
+diff --git a/packages/client/components/markdown/emoji/UnicodeEmoji.tsx b/packages/client/components/markdown/emoji/UnicodeEmoji.tsx
+index 13515de..6b5f586 100644
+--- a/packages/client/components/markdown/emoji/UnicodeEmoji.tsx
++++ b/packages/client/components/markdown/emoji/UnicodeEmoji.tsx
+@@ -8,6 +8,7 @@ import { EmojiBase, toCodepoint } from ".";
+ // openmoji is off due to incomplete implementation
+ 
+ export type UnicodeEmojiPacks =
++  | "native"
+   | "fluent-3d"
+   | "fluent-color"
+   | "fluent-flat"
+@@ -17,6 +18,7 @@ export type UnicodeEmojiPacks =
+   | "twemoji";
+ 
+ export const UNICODE_EMOJI_PACKS: UnicodeEmojiPacks[] = [
++  "native",
+   "fluent-3d",
+   "fluent-color",
+   "fluent-flat",
+@@ -79,6 +81,11 @@ export function unicodeEmojiUrl(
+   pack: UnicodeEmojiPacks = "fluent-3d",
+   text: string,
+ ) {
++  if (pack === "native") {
++    const characters = Array.from(text, c => "&#" + c.codePointAt(0) + ";").join("");
++    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><text x="24" y="37" text-anchor="middle" font-size="39">' + characters + '</text></svg>';
++    return "data:image/svg+xml," + encodeURIComponent(svg);
++  }
+   return `https://static.stoat.chat/emoji/${pack}/${toCodepoint(text)}.svg?v=1`;
+ }
+ 
+diff --git a/packages/client/components/state/stores/Settings.ts b/packages/client/components/state/stores/Settings.ts
+index ac0366e..c65683c 100644
+--- a/packages/client/components/state/stores/Settings.ts
++++ b/packages/client/components/state/stores/Settings.ts
+@@ -146,7 +146,7 @@ export class Settings extends AbstractStore<"settings", TypeSettings> {
+     return {
+       "notifications:desktop": "default",
+       "notifications:push": "default",
+-      "appearance:unicode_emoji": "fluent-3d",
++      "appearance:unicode_emoji": "native",
+       "appearance:show_send_button": true,
+       "appearance:compact_mode": false,
+       "advanced:copy_id": false,
+diff --git a/packages/client/components/ui/components/design/TextEditor.tsx b/packages/client/components/ui/components/design/TextEditor.tsx
+index 0b99be7..99e62a8 100644
+--- a/packages/client/components/ui/components/design/TextEditor.tsx
++++ b/packages/client/components/ui/components/design/TextEditor.tsx
+@@ -471,7 +471,7 @@ export function TextEditor(props: Props) {
+                       action.range.from,
+                       schema.nodes.rfm_custom_emoji.createAndFill({
+                         id: match.id,
+-                        src: `https://cdn.revoltusercontent.com/emojis/${match.id}`,
++                        src: `/autumn/emojis/${match.id}`,
+                       })!,
+                     );
+                   }
+diff --git a/packages/client/components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx b/packages/client/components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+index 75a409f..f899953 100644
+--- a/packages/client/components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
++++ b/packages/client/components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+@@ -24,7 +24,7 @@ import { Button } from "@revolt/ui/components/design";
+ import { Row } from "@revolt/ui/components/layout";
+ 
+ import { EmojiPicker } from "./EmojiPicker";
+-import { GifPicker } from "./GifPicker";
++import { GifPicker } from "./LocalGifPicker";
+ 
+ export type MediaPickerProps = {
+   ref: Setter<HTMLElement | undefined>;
+diff --git a/packages/client/components/ui/components/features/messaging/composition/picker/LocalGifPicker.tsx b/packages/client/components/ui/components/features/messaging/composition/picker/LocalGifPicker.tsx
+new file mode 100644
+index 0000000..79590cb
+--- /dev/null
++++ b/packages/client/components/ui/components/features/messaging/composition/picker/LocalGifPicker.tsx
+@@ -0,0 +1,25 @@
++import { createSignal, For, Show, useContext } from "solid-js";
++import { TextField } from "@revolt/ui/components/design";
++import { CompositionMediaPickerContext } from "./CompositionMediaPicker";
++import { gifNames, gifToken } from "./localGifs";
++
++export function GifPicker() {
++  const { onMessage } = useContext(CompositionMediaPickerContext);
++  const [search, setSearch] = createSignal("");
++  const matches = () => gifNames.filter(name => name.includes(search().trim().toLowerCase()));
++  return (
++    <div style={{ padding: "1rem", overflow: "auto" }}>
++      <TextField variant="outlined" placeholder="Search family GIFs" value={search()}
++        onInput={e => setSearch(e.currentTarget.value)} />
++      <div style={{ display: "grid", "grid-template-columns": "repeat(3, 1fr)", gap: "8px", "margin-top": "12px" }}>
++        <For each={matches()}>{name =>
++          <button type="button" aria-label={`Send ${name} GIF`} onClick={() => onMessage(gifToken(name))}
++            style={{ cursor: "pointer", background: "var(--md-sys-color-surface-container-high)", "border-radius": "12px", padding: "8px" }}>
++            <img src={`/welcome/static/gifs/${name}.gif`} alt="" width="64" height="64" />
++          </button>
++        }</For>
++      </div>
++      <Show when={!matches().length}><p>No matching GIFs. You can also attach a GIF from your device.</p></Show>
++    </div>
++  );
++}
+diff --git a/packages/client/components/ui/components/features/messaging/composition/picker/localGifs.ts b/packages/client/components/ui/components/features/messaging/composition/picker/localGifs.ts
+new file mode 100644
+index 0000000..b4c6038
+--- /dev/null
++++ b/packages/client/components/ui/components/features/messaging/composition/picker/localGifs.ts
+@@ -0,0 +1,3 @@
++export const gifNames = ["party", "wave", "laugh", "fire", "heart", "eyes", "clap", "rocket"];
++export const gifToken = (name: string) => `:skynet-gif:${name}:`;
++export const localGif = (content?: string) => gifNames.find(name => gifToken(name) === content);
+diff --git a/packages/client/components/ui/components/features/profiles/ProfileJoined.tsx b/packages/client/components/ui/components/features/profiles/ProfileJoined.tsx
+index ef721da..a9f37a7 100644
+--- a/packages/client/components/ui/components/features/profiles/ProfileJoined.tsx
++++ b/packages/client/components/ui/components/features/profiles/ProfileJoined.tsx
+@@ -1,3 +1,4 @@
++import { memberSince } from "@revolt/ui/components/features/profiles/memberSince";
+ import { Show } from "solid-js";
+ 
+ import { Trans } from "@lingui/solid/macro";
+@@ -12,6 +13,7 @@ import { ProfileCard } from "./ProfileCard";
+ 
+ export function ProfileJoined(props: { user: User; member?: ServerMember }) {
+   const dayjs = useTime();
++  const since = memberSince(() => props.user);
+ 
+   return (
+     <ProfileCard>
+@@ -19,11 +21,11 @@ export function ProfileJoined(props: { user: User; member?: ServerMember }) {
+         <Trans>Joined</Trans>
+       </Text>
+       <Text class="label">
+-        <OverflowingText>Stoat</OverflowingText>
++        <OverflowingText>Skynet · Member since</OverflowingText>
+         {/* <Trans>Account Created</Trans> */}
+       </Text>
+       <Text>
+-        {dayjs(props.user.createdAt).format(
++        {dayjs(since()).format(
+           timeLocale()[1]
+             .formats.L?.replace("MM", "MMM")
+             .replaceAll("/", " ")
+diff --git a/packages/client/components/ui/components/features/profiles/memberSince.ts b/packages/client/components/ui/components/features/profiles/memberSince.ts
+new file mode 100644
+index 0000000..997a789
+--- /dev/null
++++ b/packages/client/components/ui/components/features/profiles/memberSince.ts
+@@ -0,0 +1,25 @@
++import { createResource } from "solid-js";
++import type { User } from "stoat.js";
++import { useClient } from "@revolt/client";
++import { useInstance } from "@revolt/instance";
++
++export function memberSince(user: () => User) {
++  const client = useClient();
++  const instance = useInstance();
++  const [override] = createResource(
++    () => new URL(instance.apiUrl).origin === location.origin && user().id,
++    async (id) => {
++      const header = client()?.authenticationHeader;
++      if (!header?.[1]) return null;
++      try {
++        const response = await fetch("/skynet/members/" + encodeURIComponent(id), {
++          headers: { [header[0]]: header[1] },
++        });
++        return response.ok ? (await response.json()).since : null;
++      } catch {
++        return null;
++      }
++    },
++  );
++  return () => override() ?? user().createdAt;
++}
+diff --git a/packages/client/index.html b/packages/client/index.html
+index c0708b7..c8263e4 100644
+--- a/packages/client/index.html
++++ b/packages/client/index.html
+@@ -10,7 +10,7 @@
+   <meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
+   <meta http-equiv="cache-control" content="no-cache">
+   <link rel="shortcut icon" type="image/png" href="./public/assets/web/icon.ico">
+-  <title>Stoat</title>
++  <title>Skynet</title>
+ </head>
+ 
+ <body>
+diff --git a/packages/client/src/interface/Home.tsx b/packages/client/src/interface/Home.tsx
+index 43e6da7..a9b8c54 100644
+--- a/packages/client/src/interface/Home.tsx
++++ b/packages/client/src/interface/Home.tsx
+@@ -1,4 +1,4 @@
+-import { Match, Show, Switch } from "solid-js";
++import { createResource, Match, Show, Switch } from "solid-js";
+ 
+ import { Trans } from "@lingui/solid/macro";
+ import { PublicChannelInvite } from "stoat.js";
+@@ -22,7 +22,7 @@ import MdAddCircle from "@material-design-icons/svg/filled/add_circle.svg?compon
+ import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-solid";
+ import MdGroups3 from "@material-design-icons/svg/filled/groups_3.svg?component-solid";
+ import MdHome from "@material-design-icons/svg/filled/home.svg?component-solid";
+-import MdPayments from "@material-design-icons/svg/filled/payments.svg?component-solid";
++
+ import MdRateReview from "@material-design-icons/svg/filled/rate_review.svg?component-solid";
+ import MdSettings from "@material-design-icons/svg/filled/settings.svg?component-solid";
+ 
+@@ -97,6 +97,10 @@ export function HomePage() {
+   const navigate = useNavigate();
+   const client = useClient();
+   const instance = useInstance();
++  const [notice] = createResource(async () => {
++    const response = await fetch("/skynet/notice").catch(() => null);
++    return response?.ok ? (await response.json()).text : "";
++  });
+ 
+   // check if we're stoat.chat; if so, check if the user is in the Lounge
+   const showLoungeButton = instance.isStoat;
+@@ -120,6 +124,7 @@ export function HomePage() {
+             })}
+           />
+         </Column>
++        <Show when={notice()}>{(text) => <p role="note">{text()}</p>}</Show>
+         <Buttons>
+           <SeparatedColumn>
+             <CategoryButton
+@@ -176,15 +181,16 @@ export function HomePage() {
+                 </CategoryButton>
+               </Match>
+             </Switch>
++            <CategoryButton onClick={() => window.location.assign("/host-admin")} icon={<MdSettings />}>
++              <Trans>Host admin (on the host PC)</Trans>
++            </CategoryButton>
+             <CategoryButton
+               variant="tertiary"
+-              onClick={() => window.open("https://ko-fi.com/stoatchat")}
+-              description={
+-                <Trans>Support the project by donating - thank you!</Trans>
+-              }
+-              icon={<MdPayments />}
++              onClick={() => window.location.assign("/welcome/")}
++              description={<Trans>Find connection instructions and family server rules.</Trans>}
++              icon={<MdExplore />}
+             >
+-              <Trans>Donate to Stoat</Trans>
++              <Trans>Skynet home</Trans>
+             </CategoryButton>
+           </SeparatedColumn>
+           <SeparatedColumn>
+diff --git a/packages/client/vite.config.ts b/packages/client/vite.config.ts
+index a682134..868cae5 100644
+--- a/packages/client/vite.config.ts
++++ b/packages/client/vite.config.ts
+@@ -60,9 +60,9 @@ export default defineConfig({
+         type: "module",
+       },
+       manifest: {
+-        name: "Stoat",
+-        short_name: "Stoat",
+-        description: "User-first open source chat platform.",
++        name: "Skynet",
++        short_name: "Skynet",
++        description: "Private family chat on your home network.",
+         categories: ["communication", "chat", "messaging"],
+         start_url: base,
+         scope: pwaScope,

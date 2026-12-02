@@ -1,0 +1,139 @@
+:root {
+  color-scheme: dark;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: #101517;
+  color: #f3f4ed;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header,
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px clamp(18px, 4vw, 56px);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #394343;
+}
+header strong {
+  font-size: 28px;
+  letter-spacing: -2px;
+}
+header span,
+p {
+  color: #b5c1c0;
+}
+header button {
+  margin-left: auto;
+}
+h1 {
+  font-size: clamp(38px, 6vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  margin: 32px 0;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+section,
+#unlock {
+  padding: 26px 0;
+  border-top: 1px solid #394343;
+}
+#unlock {
+  max-width: 590px;
+}
+label {
+  display: block;
+  font-weight: 600;
+}
+input,
+textarea,
+button {
+  font: inherit;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+input,
+textarea {
+  background: #192124;
+  border: 1px solid #60716d;
+  color: #fff;
+  max-width: 100%;
+}
+button {
+  border: 1px solid #97b776;
+  background: #c8ef98;
+  color: #101710;
+  font-weight: 650;
+  cursor: pointer;
+}
+button.secondary {
+  background: transparent;
+  border-color: #56615c;
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.55;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #c8ef98;
+  outline-offset: 2px;
+}
+button + button {
+  margin-left: 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+th,
+td {
+  text-align: left;
+  padding: 12px 6px;
+  border-bottom: 1px solid #34403c;
+}
+th {
+  font-size: 13px;
+  color: #b5c1c0;
+}
+td:last-child {
+  white-space: nowrap;
+}
+.scroll {
+  overflow-x: auto;
+}
+textarea {
+  display: block;
+  width: min(100%, 560px);
+  margin: 6px 0 12px;
+}
+#status:not(:empty) {
+  padding: 10px 14px;
+  border-left: 3px solid #c8ef98;
+  background: #222d24;
+}
+output {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+p {
+  margin: 4px 0 14px;
+}
+[hidden] {
+  display: none !important;
+}

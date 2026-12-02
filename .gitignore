@@ -1,0 +1,6 @@
+/runtime/
+/target/
+/admin/target/
+/tests/node_modules/
+.env
+*.log
