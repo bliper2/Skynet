@@ -5,28 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101315" />
     <title>Device setup · Skynet</title>
-    <link rel="icon" href="/Skynet/static/broadcast.svg" />
-    <link rel="stylesheet" href="/Skynet/static/bootstrap.min.css" />
-    <link rel="stylesheet" href="/Skynet/static/site.css" />
+    <link rel="icon" href="/welcome/static/broadcast.svg" />
+    <link rel="stylesheet" href="/welcome/static/bootstrap.min.css" />
+    <link rel="stylesheet" href="/welcome/static/site.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="container frame">
       <nav class="topbar" aria-label="Main navigation">
-        <a class="brand" href="/Skynet/"
-          ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+        <a class="brand" href="/welcome/"
+          ><img src="/welcome/static/broadcast.svg" alt="" />Skynet</a
         >
         <div class="navlinks">
-          <a href="/Skynet/#connect">How to join</a
-          ><a class="navchat" href="https://github.com/bliper2/Skynet/releases/latest"
-            >Download <span aria-hidden="true">↗</span></a
+          <a href="/welcome/#connect">How to join</a
+          ><a class="navchat" href="/"
+            >Open chat <span aria-hidden="true">↗</span></a
           >
         </div>
       </nav>
     </header>
     <main class="container frame policy" id="main">
-      <a href="/Skynet/">← Home</a>
-      <h1>Device setup</h1><h2>Host on Windows</h2><p>Install and start Docker Desktop with Linux containers. <a href="https://github.com/bliper2/Skynet/releases/latest">Download Skynet-Windows-x64.exe</a> and open it. It extracts its files into your local application data folder and starts your home server. The first start downloads and builds the required open-source services. Internet access and several gigabytes of free disk space are needed for this setup. Follow the address printed in the window.</p>
+      <a href="/welcome/">← Home</a>
+      <h1>Device setup</h1>
       <p class="lead">
         Ask the host for the Skynet address, a one-time account code, and the
         public certificate named <code>Skynet-home.crt</code>.
@@ -66,21 +66,29 @@
       <h2>Open the app</h2>
       <p>
         Visit the exact HTTPS address from the host, select
-        <a href="/Skynet/setup.html">Create account</a>, and enter your code. Allow
+        <a href="/login/create">Create account</a>, and enter your code. Allow
         microphone access when joining a voice channel. Use another server
         invite to join a brother’s existing server. If you leave this household,
         you can remove the Skynet certificate from the same trust settings.
       </p>
+      <h2>GIF search</h2>
+      <p>
+        Skynet includes local family GIFs. The host can also enable Tenor or
+        GIPHY with an API key in <code>runtime/host.env</code>. Searches go
+        directly from your browser to that provider. Ask the host if a provider
+        is unavailable.
+      </p>
     </main>
     <footer class="container frame">
-      <a class="brand" href="/Skynet/"
-        ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+      <a class="brand" href="/welcome/"
+        ><img src="/welcome/static/broadcast.svg" alt="" />Skynet</a
       >
       <nav aria-label="About Skynet">
-        <a href="/Skynet/terms.html">Terms of Service</a
-        ><a href="/Skynet/guidelines.html">Guidelines</a
-        ><a href="/Skynet/privacy.html">Privacy</a
-        >
+        <a href="/welcome/terms.html">Terms of Service</a
+        ><a href="/welcome/guidelines.html">Guidelines</a
+        ><a href="/welcome/privacy.html">Privacy</a
+        ><a href="/host-admin">Host admin (host PC)</a
+        ><a href="https://github.com/bliper2/Skynet">Source ↗</a>
       </nav>
     </footer>
   </body>
