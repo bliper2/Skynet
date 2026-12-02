@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101315" />
+    <title>Privacy · Skynet</title>
+    <link rel="icon" href="/Skynet/static/broadcast.svg" />
+    <link rel="stylesheet" href="/Skynet/static/bootstrap.min.css" />
+    <link rel="stylesheet" href="/Skynet/static/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="container frame">
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/Skynet/"
+          ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+        >
+        <div class="navlinks">
+          <a href="/Skynet/#connect">How to join</a
+          ><a class="navchat" href="https://github.com/bliper2/Skynet/releases/latest"
+            >Download <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="container frame policy" id="main">
+      <a href="/Skynet/">← Home</a>
+      <h1>Privacy</h1>
+      <p class="lead">
+        The host PC stores the accounts, messages, and files for this instance.
+      </p>
+      <h2>What is stored</h2>
+      <p>
+        Your account includes a sign-in email, a password hash, and session
+        information. Messages, membership, profile settings, and uploads are
+        kept in local Docker volumes. The host controls those volumes and any
+        backups and can access their contents, including stored direct messages.
+      </p>
+      <h2>Voice and video</h2>
+      <p>
+        The browser asks for microphone, camera, or screen access when you use
+        those features. The local LiveKit server relays calls. This setup
+        includes no server-side call recorder. Other participants can capture
+        what you choose to share.
+      </p>
+      <h2>External links</h2>
+      <p>
+        Messages and calls use your local server. Opening external links,
+        loading remote embeds, or enabling browser push notifications can
+        contact outside providers. A link preview can contact the linked website
+        through the host.
+      </p>
+      <h2>Removal and backups</h2>
+      <p>
+        Delete messages you no longer want to share. Contact the host to request
+        account or file removal, ask about retention, or find out when backups
+        expire. Recipients may keep their own copies.
+      </p>
+    </main>
+    <footer class="container frame">
+      <a class="brand" href="/Skynet/"
+        ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+      >
+      <nav aria-label="About Skynet">
+        <a href="/Skynet/terms.html">Terms of Service</a
+        ><a href="/Skynet/guidelines.html">Guidelines</a
+        ><a href="/Skynet/privacy.html">Privacy</a
+        >
+      </nav>
+    </footer>
+  </body>
+</html>

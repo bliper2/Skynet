@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101315" />
+    <title>Home · Skynet</title>
+    <link rel="icon" href="/Skynet/static/broadcast.svg" />
+    <link rel="stylesheet" href="/Skynet/static/bootstrap.min.css" />
+    <link rel="stylesheet" href="/Skynet/static/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="container frame">
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/Skynet/"
+          ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+        >
+        <div class="navlinks">
+          <a href="/Skynet/#connect">How to join</a
+          ><a class="navchat" href="https://github.com/bliper2/Skynet/releases/latest"
+            >Download <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main id="main">
+      <aside
+        id="notice"
+        class="container frame"
+        hidden
+        aria-label="House notice"
+      ></aside>
+      
+      <section class="hero">
+        <div class="container frame hero-inner">
+          <div class="hero-copy">
+            <h1>Family chat,<br /><em>from home.</em></h1>
+            <p>
+              Download Skynet for Windows. Docker Desktop with Linux containers is required. Hosted on
+              your own PC and free for everyone on your home network.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="https://github.com/bliper2/Skynet/releases/latest"
+                >Download for Windows
+                <img src="/Skynet/static/arrow-up-right.svg" alt="" /></a
+              ><a class="quiet" href="#connect"
+                >How to join <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </div>
+        </div>
+        <a
+          class="photo-credit"
+          href="https://science.nasa.gov/earth/earth-observatory/the-galaxy-next-door/"
+          >ISS Expedition 73 · NASA ↗</a
+        >
+      </section>
+      <section class="container frame features" aria-label="Chat features">
+        <div class="row g-0">
+          <article class="col-md-4">
+            <img src="/Skynet/static/chat-left-text.svg" alt="" />
+            <h2>Text channels</h2>
+            <p>
+              Make a server, invite your brothers, and keep conversations and
+              files together.
+            </p>
+          </article>
+          <article class="col-md-4">
+            <img src="/Skynet/static/soundwave.svg" alt="" />
+            <h2>Voice & screen share</h2>
+            <p>
+              Drop into a voice channel, turn on your camera, or share your
+              game.
+            </p>
+          </article>
+          <article class="col-md-4">
+            <img src="/Skynet/static/person-bounding-box.svg" alt="" />
+            <h2>Make it yours</h2>
+            <p>
+              Set a profile background, add custom emoji, and share files up to
+              500 MiB.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="connect" class="container frame connect">
+        <div>
+          <h2>Join from<br />your device.</h2>
+        </div>
+        <ol>
+          <li>
+            <strong>Connect to the home network.</strong>
+            <p>
+              Use the same Wi-Fi or wired network as the host PC. Ask the host
+              for the Skynet address and an account invite code.
+            </p>
+          </li>
+          <li>
+            <strong>Trust the host’s certificate.</strong>
+            <p>
+              Get the public Skynet-home.crt file directly from the host. Follow
+              the <a href="/Skynet/setup.html">device instructions</a> to
+              enable HTTPS and microphone access.
+            </p>
+          </li>
+          <li>
+            <strong>Create your account.</strong>
+            <p>
+              <a href="/Skynet/setup.html">Sign up</a> with your code, then open a
+              server invite from your brother. Select a voice channel to join
+              the call.
+            </p>
+          </li>
+        </ol>
+      </section>
+    </main>
+    <footer class="container frame">
+      <a class="brand" href="/Skynet/"
+        ><img src="/Skynet/static/broadcast.svg" alt="" />Skynet</a
+      >
+      <nav aria-label="About Skynet">
+        <a href="/Skynet/terms.html">Terms of Service</a
+        ><a href="/Skynet/guidelines.html">Guidelines</a
+        ><a href="/Skynet/privacy.html">Privacy</a
+        >
+      </nav>
+    </footer>
+  </body>
+</html>
