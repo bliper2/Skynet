@@ -38,13 +38,26 @@ Open [the host panel](http://127.0.0.1:8477/) on the hosting PC or use **Host ad
 
 The control port binds to loopback. Every admin API action checks the host key. Signed-in members can read a displayed date through the same user-visibility check as the chat API. The house notice is public to visitors of this local website.
 
+## Tenor and GIPHY search
+
+The GIF picker includes Skynet's local family GIFs and optional Tenor and GIPHY search. Add provider API keys to `runtime/host.env` on the host PC, then start Skynet again to rebuild the web client:
+
+```dotenv
+SKYNET_TENOR_API_KEY=your-key
+SKYNET_GIPHY_API_KEY=your-key
+```
+
+GIPHY's developer beta keys require an account and are limited to 100 API calls per hour. Tenor requires an API key, but Google stopped accepting new Tenor API clients in January 2026; use a key you already have. See the [GIPHY API quickstart](https://developers.giphy.com/docs/api/) and [Tenor quickstart](https://developers.google.com/tenor/guides/quickstart).
+
+These provider keys are sent to the browser and are visible to signed-in members, so use keys restricted to the relevant API. GIF search terms and each member's IP address go directly to the selected provider. Do not publish `runtime/host.env`.
+
 ## Features and limits
 
 | Feature | Included |
 | --- | --- |
 | Chat | Servers, text channels, DMs, groups, replies, reactions, message editing, search, roles, invites, and attachments |
 | Calls | Voice rooms, camera, screen sharing, local noise suppression, and a self-hosted LiveKit media server |
-| Personalization | Avatars, profile backgrounds, themes, server emoji, and a local animated GIF picker |
+| Personalization | Avatars, profile backgrounds, themes, server emoji, local family GIFs, and optional Tenor and GIPHY search |
 | Free member limits | 500 MiB per attachment, 4,000 characters per message, 10 attachments, 200 servers per account, and up to 250 custom emoji per server |
 | Media limits | A 3840 × 2160 server ceiling for video and screen share. Device, browser, client quality settings, and network determine actual capture quality |
 | Website | Joining instructions, Terms of Service, community guidelines, privacy, and a host-managed notice |

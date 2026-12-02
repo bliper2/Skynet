@@ -60,6 +60,89 @@ fn compose() -> Command {
     c
 }
 
+fn import_existing_secrets(project: &str) -> Result<bool> {
+    let containers = Command::new("docker")
+        .args([
+            "ps",
+            "-aq",
+            "--filter",
+            &format!("label=com.docker.compose.project={project}"),
+        ])
+        .output()?;
+    if !containers.status.success() {
+        return Err("Start Docker Desktop with Linux containers first.".into());
+    }
+    for container in String::from_utf8_lossy(&containers.stdout).lines() {
+        let working_dir = Command::new("docker")
+            .args([
+                "inspect",
+                "--format",
+                "{{ index .Config.Labels \"com.docker.compose.project.working_dir\" }}",
+                container,
+            ])
+            .output()?;
+        if !working_dir.status.success() {
+            continue;
+        }
+        let dir = String::from_utf8_lossy(&working_dir.stdout);
+        let dir = dir.trim();
+        if dir.is_empty() || !Path::new(dir).join("compose.yml").is_file() {
+            continue;
+        }
+        let source = Path::new(dir).join(SECRETS);
+        let Ok(secrets) = fs::read_to_string(source) else {
+            continue;
+        };
+        let required = [
+            "REVOLT__PUSHD__VAPID__PRIVATE_KEY=",
+            "REVOLT__PUSHD__VAPID__PUBLIC_KEY=",
+            "REVOLT__FILES__ENCRYPTION_KEY=",
+            "REVOLT__API__LIVEKIT__NODES__WORLDWIDE__KEY=",
+            "REVOLT__API__LIVEKIT__NODES__WORLDWIDE__SECRET=",
+            "REVOLT__RABBIT__PASSWORD=",
+            "REVOLT__FILES__S3__SECRET_ACCESS_KEY=",
+        ];
+        if required
+            .iter()
+            .all(|key| secrets.lines().any(|line| line.starts_with(key)))
+        {
+            save(SECRETS, &secrets, false)?;
+            println!("Reusing the existing Skynet data and its local secrets.");
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn host_config(ip: Ipv4Addr) -> Result<String> {
+    let existing = match fs::read_to_string(ADDRESS) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(error.into()),
+    };
+    let mut lines: Vec<String> = existing
+        .lines()
+        .filter(|line| !line.starts_with("SKYNET_IP="))
+        .map(str::to_owned)
+        .collect();
+    if !lines
+        .iter()
+        .any(|line| line.starts_with("# Optional GIF API keys"))
+    {
+        lines.push("# Optional GIF API keys are visible to signed-in family members.".into());
+    }
+    for key in ["SKYNET_TENOR_API_KEY", "SKYNET_GIPHY_API_KEY"] {
+        if !lines
+            .iter()
+            .any(|line| line.starts_with(&format!("{key}=")))
+        {
+            lines.push(format!("{key}="));
+        }
+    }
+    lines.push(format!("SKYNET_IP={ip}"));
+    Ok(format!("{}\n", lines.join("\n")))
+}
+
 fn token(bytes: usize) -> String {
     let mut data = vec![0; bytes];
     OsRng.fill_bytes(&mut data);
@@ -146,12 +229,15 @@ fn configure(ip: Ipv4Addr) -> Result<()> {
             return Err("Start Docker Desktop with Linux containers first.".into());
         }
         if !volumes.stdout.is_empty() || Path::new(ADDRESS).exists() {
-            return Err("Existing instance found. Restore runtime/secrets.env from its backup before starting.".into());
+            if !import_existing_secrets(&project)? {
+                return Err("Existing Skynet data needs its original runtime/secrets.env. Restore that file into runtime before starting.".into());
+            }
+        } else {
+            save(SECRETS, &secrets()?, false)?;
         }
-        save(SECRETS, &secrets()?, false)?;
     }
     save("runtime/Revolt.toml", &instance_config(ip), true)?;
-    save(ADDRESS, &format!("SKYNET_IP={ip}\n"), true)
+    save(ADDRESS, &host_config(ip)?, true)
 }
 
 fn start(ip: Ipv4Addr) -> Result<()> {

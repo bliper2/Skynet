@@ -118,6 +118,8 @@ services:
     environment:
       VITE_HOST: "${SKYNET_IP}:8443"
       VITE_API_URL: "https://${SKYNET_IP}:8443/api"
+      VITE_TENOR_API_KEY: "${SKYNET_TENOR_API_KEY:-}"
+      VITE_GIPHY_API_KEY: "${SKYNET_GIPHY_API_KEY:-}"
       VITE_RNNOISE_WORKLET_CDN_URL: "https://${SKYNET_IP}:8443/welcome/static/"
   admin:
     image: skynet-admin:local

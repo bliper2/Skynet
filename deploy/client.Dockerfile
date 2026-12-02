@@ -14,6 +14,7 @@ WORKDIR /build
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 
 COPY packages/ packages/
+COPY docker/inject.js docker/inject.js
 
 COPY patches/ patches/
 
@@ -44,6 +45,8 @@ ENV VITE_DEV_WS_URL=__VITE_WS_URL__
 ENV VITE_DEV_MEDIA_URL=__VITE_MEDIA_URL__
 ENV VITE_DEV_PROXY_URL=__VITE_PROXY_URL__
 ENV VITE_DEV_GIFBOX_URL=__VITE_GIFBOX_URL__
+ENV VITE_TENOR_API_KEY=__VITE_TENOR_API_KEY__
+ENV VITE_GIPHY_API_KEY=__VITE_GIPHY_API_KEY__
 ENV VITE_RNNOISE_WORKLET_CDN_URL=__VITE_RNNOISE_WORKLET_CDN_URL__
 
 ARG BASE_PATH=/
@@ -62,7 +65,8 @@ FROM node:24-alpine
 WORKDIR /app
 
 # Copy the server package and install dependencies
-COPY docker/package.json docker/inject.js ./
+COPY docker/package.json ./
+COPY --from=builder /build/docker/inject.js ./inject.js
 RUN npm install --omit=dev
 
 # Copy built static assets stage 1
