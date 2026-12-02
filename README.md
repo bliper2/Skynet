@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/skynet-logo.jpg" alt="Skynet logo" width="480" />
+  <img src="branding/skynet-logo.png" alt="Skynet logo" width="480" />
 </p>
 
 # Skynet
