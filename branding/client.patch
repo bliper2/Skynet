@@ -114,6 +114,35 @@ index a99d435..eff10a9 100644
                      ),
                    },
                  }}
+diff --git a/packages/client/components/state/stores/Theme.ts b/packages/client/components/state/stores/Theme.ts
+index 8d80d31..b8212b1 100644
+--- a/packages/client/components/state/stores/Theme.ts
++++ b/packages/client/components/state/stores/Theme.ts
+@@ -134,6 +134,6 @@ export class Theme extends AbstractStore<"theme", TypeTheme> {
+       preset: "you",
+       mode: "system",
+ 
+-      m3Accent: "#5470ec",
++      m3Accent: "#b8212b",
+       m3Contrast: 0.0,
+       m3Variant: "tonal_spot",
+@@ -158,7 +158,3 @@ export class Theme extends AbstractStore<"theme", TypeTheme> {
+     }
+ 
+-    if (["you", "neutral"].includes(input.preset!)) {
+-      data.preset = input.preset!;
+-    }
+-
+     if (typeof input.m3Contrast === "number") {
+@@ -172,4 +168,8 @@ export class Theme extends AbstractStore<"theme", TypeTheme> {
+       data.m3Accent = input.m3Accent;
+     }
+ 
++    if (data.m3Accent === "#5470ec") {
++      data.m3Accent = "#b8212b";
++    }
++
+     if (
 diff --git a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 index 89790ec..fdd78c5 100644
 --- a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -123,7 +152,7 @@ index 89790ec..fdd78c5 100644
  import MDPalette from "@material-design-icons/svg/outlined/palette.svg?component-solid";
  
 +const THEME_PRESETS = [
-+  { name: "Skynet Coral", accent: "#f26f59", variant: "tonal_spot" },
++  { name: "Skynet Signal", accent: "#b8212b", variant: "tonal_spot" },
 +  { name: "Ocean", accent: "#4d9de0", variant: "vibrant" },
 +  { name: "Forest", accent: "#35a87f", variant: "content" },
 +  { name: "Violet", accent: "#9163d3", variant: "expressive" },
@@ -148,7 +177,7 @@ index 89790ec..fdd78c5 100644
          </Text>
        </MessagePreview>
  
-@@ -92,22 +102,30 @@ export function AppearanceMenu() {
+@@ -92,22 +102,32 @@ export function AppearanceMenu() {
            </Button>
          </Row>
  
@@ -179,10 +208,12 @@ index 89790ec..fdd78c5 100644
 +                bg={preset.accent}
 +                group="standard"
 +                groupActive={
++                  state.theme.preset === "you" &&
 +                  state.theme.m3Accent === preset.accent &&
 +                  state.theme.m3Variant === preset.variant
 +                }
 +                onPress={() => {
++                  state.theme.setPreset("you");
 +                  state.theme.setM3Accent(preset.accent);
 +                  state.theme.setM3Variant(preset.variant);
 +                }}
@@ -542,7 +573,7 @@ new file mode 100644
 index 0000000..1bec348
 --- /dev/null
 +++ b/packages/client/components/ui/components/features/messaging/composition/picker/LocalGifPicker.tsx
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +import { createEffect, createSignal, For, Show, useContext } from "solid-js";
 +
 +import { useQuery } from "@tanstack/solid-query";
