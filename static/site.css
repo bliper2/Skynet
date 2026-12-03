@@ -97,9 +97,12 @@ a:focus-visible, button:focus-visible {
 .rail-home, .server-icon, .server-add { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 10px; }
 .rail-home { background: var(--signal); }
 .rail-home img { width: 19px; filter: brightness(0) invert(1); }
-.server-icon { color: #f4f0e8; background: #34454a; font-size: 11px; font-weight: 800; }
-.server-current { background: #8d2931; border-radius: 10px 10px 10px 3px; }
-.server-alt { color: #29271f; background: #d7b96d; }
+.server-icon { overflow: hidden; color: #f4f0e8; background: #34454a; }
+.server-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.server-current { background: #101316; border: 1px solid #6d363c; border-radius: 10px 10px 10px 3px; }
+.server-current img { padding: 3px; object-fit: contain; }
+.server-alt { background: #1a1d21; border: 1px solid #4b4f53; }
+.server-alt img { padding: 4px; object-fit: contain; filter: brightness(0) invert(1); }
 .server-add { border: 1px dashed #687477; color: #a7b4b2; font-size: 19px; }
 .channel-rail { position: relative; padding: 13px 9px; background: #1c252a; border-right: 1px solid #2b363a; }
 .server-title { display: flex; justify-content: space-between; padding: 2px 4px 17px; font-size: 10px; font-weight: 800; }
@@ -115,10 +118,7 @@ a:focus-visible, button:focus-visible {
 .member-chip > span:nth-child(2), .person > span:nth-child(2), .voice-card > span:last-child { display: grid; gap: 1px; min-width: 0; }
 .member-chip b, .person b, .voice-card b { color: #e6ecea; font-size: 8px; }
 .member-chip small, .person small, .voice-card small { overflow: hidden; color: #879596; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
-.avatar { display: grid; flex: 0 0 auto; place-items: center; width: 25px; height: 25px; color: #21312c; border-radius: 50%; font-size: 9px; font-weight: 800; }
-.avatar-you { background: #d8ab8a; }
-.avatar-sam { color: #222426; background: #b8bec0; }
-.avatar-lee { color: #392d26; background: #d3b789; }
+.avatar { display: block; flex: 0 0 auto; width: 25px; height: 25px; border: 1px solid rgba(233, 230, 223, .16); border-radius: 50%; object-fit: cover; }
 .presence, .person i { width: 7px; height: 7px; margin-left: auto; background: #65c28c; border: 1px solid #223128; border-radius: 50%; }
 .chat-preview { display: flex; min-width: 0; flex-direction: column; background: #242d31; }
 .chat-heading { display: flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 11px; border-bottom: 1px solid #354044; }
@@ -158,8 +158,9 @@ a:focus-visible, button:focus-visible {
 .feature-list { border-top: 1px solid var(--rule); }
 .feature-row { display: grid; grid-template-columns: 33px 44px minmax(0,1fr); align-items: start; gap: 15px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
 .feature-index { padding-top: 7px; color: #899397; font-size: 9px; font-weight: 800; }
-.feature-icon { display: grid; place-items: center; width: 38px; height: 38px; color: var(--signal-dark); background: #e9d9d7; border-radius: 3px; font-size: 21px; font-weight: 650; }
-.icon-voice { color: #4d5255; background: #e0e0dd; font-size: 12px; letter-spacing: -3px; padding-right: 3px; }
+.feature-icon { display: grid; place-items: center; width: 38px; height: 38px; color: var(--signal-dark); background: #e9d9d7; border-radius: 3px; }
+.feature-icon img { display: block; width: 18px; height: 18px; filter: brightness(0) invert(1); }
+.icon-voice { color: #4d5255; background: #e0e0dd; }
 .icon-home { color: #98763d; background: #eee8d9; font-size: 24px; }
 .feature-row h3, .steps h3 { margin: 3px 0 6px; font-size: 17px; letter-spacing: -.035em; }
 .feature-row p, .steps p { max-width: 460px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
@@ -373,7 +374,7 @@ body::before {
 .stage-caption { color: #c2c2bf; }
 .caption-line { background: var(--signal); }
 .proofbar { color: #b3b4b3; }
-.feature-icon { color: #f2efea; background: #17191b; border: 1px solid #505255; font: 700 8px ui-monospace, Consolas, monospace; letter-spacing: 0; }
+.feature-icon { color: #f2efea; background: #17191b; border: 1px solid #505255; }
 .icon-voice { color: #f2efea; background: #17191b; }
 .icon-home { color: #f2efea; background: #17191b; }
 .feature-index, .feature-arrow { color: #888c90; }

@@ -7,7 +7,7 @@
     <meta name="description" content="Run a free family chat server on your PC. Message, join voice, share screens, and find GIFs on your home network." />
     <title>Skynet — chat hosted at home</title>
     <link rel="icon" href="/Skynet/static/broadcast.svg" />
-    <link rel="stylesheet" href="/Skynet/static/site.css?v=1b9a07f886d4" />
+    <link rel="stylesheet" href="/Skynet/static/site.css?v=aba1d5a0b171" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -51,8 +51,8 @@
             <div class="app-shell">
               <aside class="server-rail" aria-label="Servers">
                 <div class="rail-home"><img src="/Skynet/static/broadcast.svg" alt="Skynet" /></div>
-                <div class="server-icon server-current" aria-label="Family server">F</div>
-                <div class="server-icon server-alt" aria-label="Game night server">G</div>
+                <div class="server-icon server-current" role="img" aria-label="Family server"><img src="/Skynet/static/skynet-logo.png" width="29" height="29" alt="" /></div>
+                <div class="server-icon server-alt" role="img" aria-label="Game night server"><img src="/Skynet/static/controller.svg" width="18" height="18" alt="" /></div>
                 <div class="server-add" aria-hidden="true">+</div>
               </aside>
               <aside class="channel-rail" aria-label="Family server channels">
@@ -62,22 +62,22 @@
                 <div class="channel"><span>#</span> game-night</div>
                 <p class="channel-label voice-label">VOICE</p>
                 <div class="channel voice-channel"><span class="voice-wave">◖</span> living room</div>
-                <div class="member-chip"><span class="avatar avatar-you">M</span><span><b>mc</b><small>At home</small></span><span class="presence"></span></div>
+                <div class="member-chip"><img class="avatar avatar-you" src="/Skynet/static/avatars/host.png" width="25" height="25" alt="" /><span><b>mc</b><small>At home</small></span><span class="presence"></span></div>
               </aside>
               <section class="chat-preview" aria-label="Recent family messages">
                 <div class="chat-heading"><span class="hash">#</span><b>general</b><span class="channel-topic">the usual place</span><span class="chat-actions" aria-hidden="true">⌕　♧</span></div>
                 <div class="message-list">
                   <div class="welcome-note"><span class="welcome-symbol">#</span><strong>Family room</strong><small>Messages stay on this server.</small></div>
-                  <div class="message"><span class="avatar avatar-sam">S</span><div><div class="message-meta"><b>Sam</b><time>Today at 4:18 PM</time></div><p>Anyone up for a game later?</p></div></div>
-                  <div class="message"><span class="avatar avatar-lee">L</span><div><div class="message-meta"><b>Lee</b><time>Today at 4:20 PM</time></div><p>Yep. I’ll be in voice after dinner.</p></div></div>
+                  <div class="message"><img class="avatar avatar-sam" src="/Skynet/static/avatars/sam.png" width="25" height="25" alt="" /><div><div class="message-meta"><b>Sam</b><time>Today at 4:18 PM</time></div><p>Anyone up for a game later?</p></div></div>
+                  <div class="message"><img class="avatar avatar-lee" src="/Skynet/static/avatars/lee.png" width="25" height="25" alt="" /><div><div class="message-meta"><b>Lee</b><time>Today at 4:20 PM</time></div><p>Yep. I’ll be in voice after dinner.</p></div></div>
                 </div>
                 <div class="composer"><span class="composer-plus" aria-hidden="true">+</span><span>Message #general</span><span class="composer-smile" aria-hidden="true">☺</span></div>
               </section>
               <aside class="people-preview" aria-label="People online">
                 <div class="people-title">Around today <span>2</span></div>
                 <div class="people-group">ONLINE — 2</div>
-                <div class="person"><span class="avatar avatar-sam">S</span><span><b>Sam</b><small>Online</small></span><i></i></div>
-                <div class="person"><span class="avatar avatar-lee">L</span><span><b>Lee</b><small>Listening to music</small></span><i></i></div>
+                <div class="person"><img class="avatar avatar-sam" src="/Skynet/static/avatars/sam.png" width="25" height="25" alt="" /><span><b>Sam</b><small>Online</small></span><i></i></div>
+                <div class="person"><img class="avatar avatar-lee" src="/Skynet/static/avatars/lee.png" width="25" height="25" alt="" /><span><b>Lee</b><small>Listening to music</small></span><i></i></div>
                 <div class="voice-card"><span class="voice-card-icon">♫</span><span><b>living room</b><small>Voice is open</small></span></div>
               </aside>
             </div>
@@ -101,15 +101,15 @@
           </div>
           <div class="feature-list">
             <article class="feature-row">
-              <span class="feature-index">01</span><span class="feature-icon icon-chat" aria-hidden="true">MSG</span>
+              <span class="feature-index">01</span><span class="feature-icon icon-chat" aria-hidden="true"><img src="/Skynet/static/chat-left-text.svg" width="18" height="18" alt="" /></span>
               <div><h3>Text channels</h3><p>Keep conversations in separate channels. Share messages, photos, files, and GIFs.</p></div>
             </article>
             <article class="feature-row">
-              <span class="feature-index">02</span><span class="feature-icon icon-voice" aria-hidden="true">VOICE</span>
+              <span class="feature-index">02</span><span class="feature-icon icon-voice" aria-hidden="true"><img src="/Skynet/static/soundwave.svg" width="18" height="18" alt="" /></span>
               <div><h3>Voice and screen sharing</h3><p>Join a voice channel, turn on video, or share your screen with the group.</p></div>
             </article>
             <article class="feature-row">
-              <span class="feature-index">03</span><span class="feature-icon icon-home" aria-hidden="true">HOST</span>
+              <span class="feature-index">03</span><span class="feature-icon icon-home" aria-hidden="true"><img src="/Skynet/static/broadcast.svg" width="18" height="18" alt="" /></span>
               <div><h3>Hosted on your PC</h3><p>You control the server, accounts, channels, roles, and settings.</p></div>
             </article>
           </div>
