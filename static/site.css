@@ -297,9 +297,20 @@ body > footer.container.frame nav a { font-size: 11px; text-decoration: none; }
 }
 
 body { background: var(--paper); }
+body::before {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  content: "";
+  background: url("vhs-scanlines.svg") repeat;
+  opacity: .45;
+  pointer-events: none;
+}
 .brand-logo-wrap { border-color: #424242; box-shadow: none; }
 .navchat { color: var(--ink) !important; background: #171a1e; border: 1px solid #414449; border-radius: 999px; }
-.navchat:hover { background: #292929; box-shadow: none; }
+.navchat, .btn { transition-duration: .28s; transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
+.navchat, .download-btn { transition-property: transform, background-color, box-shadow, border-color, color; }
+.navchat:hover { background: #292929; border-color: #ef4856; box-shadow: 0 4px 16px rgba(239, 72, 86, .18); transform: translateY(-2px); }
 .house-notice:not([hidden]) { color: #f1d8ad; background: #211a11; border-left-color: #e3a03b; }
 .eyebrow { color: #adb0b3; font-family: "DM Sans", system-ui, sans-serif; letter-spacing: .1em; }
 .hero { background: transparent; }
@@ -309,7 +320,8 @@ body { background: var(--paper); }
 .hero-footnote { color: #a3a6a8; }
 .footnote-mark { border-color: rgba(239, 29, 46, .55); }
 .btn.primary { box-shadow: none; border: 1px solid #ef4856; border-radius: 999px; }
-.btn.primary:hover { background: #a80f1d; box-shadow: none; }
+.btn.primary:hover { background: #a80f1d; box-shadow: 0 6px 18px rgba(213, 20, 37, .28); transform: translateY(-2px) scale(1.015); }
+.btn.primary:active { box-shadow: none; transform: scale(.98); }
 .product-stage::before {
   inset: 0 -2% 0 0;
   width: 102%;
@@ -320,17 +332,37 @@ body { background: var(--paper); }
   transform: none;
 }
 .stage-orbit { display: none; }
-.app-window { border-color: #47494a; border-radius: 2px; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); transform: none; }
+.app-window { border-color: #47494a; border-radius: 2px; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); transform: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease; }
+.product-stage:hover .app-window { box-shadow: 0 18px 42px rgba(0, 0, 0, .55); transform: translateY(-3px); }
 .window-status { display: flex; align-items: center; gap: 7px; color: #e0ded9; font: 700 8px ui-monospace, Consolas, monospace; }
 .window-status i { width: 6px; height: 6px; background: var(--signal); border-radius: 50%; }
 .app-shell { position: relative; }
+.app-shell::before {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto;
+  height: 8px;
+  content: "";
+  background: rgba(245, 240, 232, .28);
+  box-shadow: 0 0 12px rgba(245, 240, 232, .18);
+  opacity: 0;
+  pointer-events: none;
+  animation: vhs-track 12s linear infinite;
+}
 .app-shell::after {
   position: absolute;
   z-index: 3;
   inset: 0;
   content: "";
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, .12) 3px 4px);
+  background: url("vhs-scanlines.svg") repeat;
+  opacity: .7;
   pointer-events: none;
+}
+@keyframes vhs-track {
+  0%, 17% { opacity: 0; transform: translateY(-8px); }
+  18% { opacity: .45; }
+  20% { opacity: .08; transform: translateY(370px); }
+  21%, 100% { opacity: 0; transform: translateY(370px); }
 }
 .window-topbar { background: #111417; border-color: #3b3033; }
 .server-rail { background: #090b0d; border-color: #34373a; }
@@ -360,7 +392,7 @@ body { background: var(--paper); }
 .download-number { color: #9a9da0; }
 .download-info .eyebrow, .download-info > p:last-child, .download-note { color: #aeb0b1; }
 .download-btn { color: #f3f0eb; background: #1a1d21; border: 1px solid #4b4f53; border-radius: 999px; }
-.download-btn:hover { color: white; background: #a80f1d; border-color: #ef4856; box-shadow: none; }
+.download-btn:hover { color: white; background: #a80f1d; border-color: #ef4856; box-shadow: 0 5px 16px rgba(239, 72, 86, .2); transform: translateY(-2px); }
 .site-footer > p, .site-footer nav a { color: #a2a5a7; }
 .policy > a:first-child { color: #c0c2c1; }
 .policy .lead, .policy p { color: #b5b6b4; }
