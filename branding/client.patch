@@ -134,15 +134,6 @@ index 8d80d31..b8212b1 100644
 -    }
 -
      if (typeof input.m3Contrast === "number") {
-@@ -172,4 +168,8 @@ export class Theme extends AbstractStore<"theme", TypeTheme> {
-       data.m3Accent = input.m3Accent;
-     }
- 
-+    if (data.m3Accent === "#5470ec") {
-+      data.m3Accent = "#b8212b";
-+    }
-+
-     if (
 diff --git a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx b/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 index 89790ec..fdd78c5 100644
 --- a/packages/client/components/app/interface/settings/user/appearance/AppearanceMenu.tsx
