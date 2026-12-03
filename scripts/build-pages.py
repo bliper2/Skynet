@@ -1,14 +1,20 @@
 """Prepare the public download website from the locally served website."""
 from pathlib import Path
+from hashlib import sha256
 import re
 import shutil
 
 destination = Path("target/pages")
 destination.mkdir(parents=True, exist_ok=True)
 shutil.copytree("site/static", destination / "static", dirs_exist_ok=True)
+css_version = sha256(Path("site/static/site.css").read_bytes()).hexdigest()[:12]
 release = "https://github.com/bliper2/Skynet/releases/latest"
 for source in Path("site").glob("*.html"):
     text = source.read_text(encoding="utf-8").replace("/welcome/", "/Skynet/")
+    text = text.replace(
+        "/Skynet/static/site.css",
+        f"/Skynet/static/site.css?v={css_version}",
+    )
     text = text.replace('href="/"', f'href="{release}"')
     text = text.replace("Open chat", "Download").replace("Open Skynet", "Download for Windows")
     text = text.replace('href="/login/create"', 'href="/Skynet/setup.html"')
