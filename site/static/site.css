@@ -297,33 +297,25 @@ body > footer.container.frame nav a { font-size: 11px; text-decoration: none; }
 }
 
 body { background: var(--paper); }
-body::before {
-  position: fixed;
-  z-index: 7;
-  inset: 0;
-  content: "";
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(235, 240, 245, .035) 3px 4px);
-  pointer-events: none;
-}
 .brand-logo-wrap { border-color: #424242; box-shadow: none; }
-.navchat { color: var(--ink) !important; background: #171a1e; border: 1px solid #414449; border-radius: 3px; }
+.navchat { color: var(--ink) !important; background: #171a1e; border: 1px solid #414449; border-radius: 999px; }
 .navchat:hover { background: #292929; box-shadow: none; }
 .house-notice:not([hidden]) { color: #f1d8ad; background: #211a11; border-left-color: #e3a03b; }
 .eyebrow { color: #adb0b3; font-family: "DM Sans", system-ui, sans-serif; letter-spacing: .1em; }
-.hero { background: radial-gradient(ellipse at 72% 47%, rgba(213, 20, 37, .1), transparent 53%); }
+.hero { background: transparent; }
 .hero h1 { text-shadow: 2px 0 2px rgba(251, 0, 231, .38), -2px 0 2px rgba(0, 233, 235, .38); }
 .hero h1 em { text-shadow: 2px 0 2px rgba(251, 0, 231, .58), -2px 0 2px rgba(0, 233, 235, .58); }
 .hero-lede { color: #b9bbbd; }
 .hero-footnote { color: #a3a6a8; }
 .footnote-mark { border-color: rgba(239, 29, 46, .55); }
-.btn.primary { box-shadow: none; border: 1px solid #ef4856; border-radius: 2px; }
+.btn.primary { box-shadow: none; border: 1px solid #ef4856; border-radius: 999px; }
 .btn.primary:hover { background: #a80f1d; box-shadow: none; }
 .product-stage::before {
   inset: 0 -2% 0 0;
   width: 102%;
   height: 100%;
   border: 1px solid #393b3d;
-  background: linear-gradient(125deg, #141014, #080a0c 62%);
+  background: #0d0f12;
   box-shadow: none;
   transform: none;
 }
@@ -367,7 +359,7 @@ body::before {
 .app-download-list, .download-row { border-color: #363a3e; }
 .download-number { color: #9a9da0; }
 .download-info .eyebrow, .download-info > p:last-child, .download-note { color: #aeb0b1; }
-.download-btn { color: #f3f0eb; background: #1a1d21; border: 1px solid #4b4f53; }
+.download-btn { color: #f3f0eb; background: #1a1d21; border: 1px solid #4b4f53; border-radius: 999px; }
 .download-btn:hover { color: white; background: #a80f1d; border-color: #ef4856; box-shadow: none; }
 .site-footer > p, .site-footer nav a { color: #a2a5a7; }
 .policy > a:first-child { color: #c0c2c1; }
