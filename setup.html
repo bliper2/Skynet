@@ -34,6 +34,18 @@
         for websites on your device. Compare its SHA-256 file hash with the
         host over a separate trusted channel before importing it.
       </p>
+      <h2>Connect from outside home with Tailscale</h2>
+      <p>
+        Install <a href="https://tailscale.com/download">Tailscale</a>
+        on the host and each family device, sign them into the same tailnet, and
+        keep Tailscale connected. On the host, run
+        <code>Skynet-Windows-x64.exe start tailscale</code> in PowerShell. Use
+        the new HTTPS address it prints and the verified host certificate.
+        Allow the app's ports through the host's firewall and allow TCP 8443
+        and 7881 plus UDP 7882 between devices in your tailnet access policy.
+        This mode uses the host's Tailscale
+        address, so every client connecting this way must join the tailnet.
+      </p>
       <h2>Windows</h2>
       <p>
         Double-click the file, choose
