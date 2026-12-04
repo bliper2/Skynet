@@ -179,8 +179,33 @@ fn save(path: &str, contents: &str, replace: bool) -> Result<()> {
     Ok(())
 }
 
+fn is_tailscale_ip(ip: Ipv4Addr) -> bool {
+    let [first, second, ..] = ip.octets();
+    first == 100 && (64..=127).contains(&second)
+}
+
+fn tailscale_ip() -> Result<Ipv4Addr> {
+    let output = Command::new("tailscale")
+        .args(["ip", "-4"])
+        .output()
+        .map_err(|_| "Install Tailscale, sign in on this PC, and make sure its CLI is on PATH.")?;
+    if !output.status.success() {
+        return Err("Tailscale is not connected. Sign in on this PC, then try again.".into());
+    }
+    let ip: Ipv4Addr = String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .parse()
+        .map_err(|_| "Tailscale did not return an IPv4 address.")?;
+    if !is_tailscale_ip(ip) {
+        return Err("Tailscale returned an address outside its 100.64.0.0/10 range.".into());
+    }
+    Ok(ip)
+}
+
+// shortcut: Skynet advertises one host IP at a time; add dual endpoints if LAN and tailnet clients must connect simultaneously.
 fn lan_ip(explicit: Option<&str>) -> Result<Ipv4Addr> {
     let ip: Ipv4Addr = match explicit {
+        Some("tailscale") => return tailscale_ip(),
         Some(s) => s.parse()?,
         None => {
             // Selecting the default route does not send a packet.
@@ -193,7 +218,7 @@ fn lan_ip(explicit: Option<&str>) -> Result<Ipv4Addr> {
         }
     };
     if !ip.is_private() {
-        return Err("Use the private IPv4 address of the Wi-Fi or Ethernet adapter.".into());
+        return Err("Use the private IPv4 address of the Wi-Fi or Ethernet adapter, or run `start tailscale`.".into());
     }
     Ok(ip)
 }
@@ -353,7 +378,7 @@ fn dispatch() -> Result<()> {
         "stop" if args.len() == 1 => run(compose().arg("stop")),
         "status" if args.len() == 1 => run(compose().arg("ps")),
         _ => Err(
-            "Usage: skynet [start [LAN-IP] | configure [LAN-IP] | invite | status | stop]".into(),
+            "Usage: skynet [start [LAN-IP|tailscale] | configure [LAN-IP|tailscale] | invite | status | stop]".into(),
         ),
     }
 }

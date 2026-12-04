@@ -4,7 +4,7 @@
 
 # Skynet
 
-Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyone connects with a browser or client app on the same Wi-Fi or wired network. The chat engine and host tools are Rust. The browser interface is adapted from Stoat for Web, with its real channel layout, controls, animations, and messaging code.
+Skynet is a free, invite-only family chat app that runs on a Windows PC. Everyone connects with a browser or client app on the same Wi-Fi or wired network, or through a private Tailscale tailnet. The chat engine and host tools are Rust. The browser interface is adapted from Stoat for Web, with its real channel layout, controls, animations, and messaging code.
 
 [Install guide](docs/INSTALLATION.md) · [Latest downloads](https://github.com/bliper2/Skynet/releases/latest) · [Skynet website](https://bliper2.github.io/Skynet/)
 
@@ -24,7 +24,9 @@ cd Skynet
 cargo run --locked -- start
 ```
 
-You can also double-click **Start Skynet.cmd** in the checkout. The launcher fetches the web source and its required public submodules, creates local keys, builds the app, and prints the HTTPS address. It binds to your private IPv4 address. If your PC has a VPN or more than one adapter, specify your home address with `cargo run --locked -- start 192.168.1.10`. Reserve the host IP in your router to keep browser logins and bookmarks stable.
+You can also double-click **Start Skynet.cmd** in the checkout. The launcher fetches the web source and its required public submodules, creates local keys, builds the app, and prints the HTTPS address. It binds to your private IPv4 address. If your PC has a VPN or more than one adapter, specify your home address with `cargo run --locked -- start 192.168.1.10`.
+
+For access away from home without router port forwarding, install [Tailscale](https://tailscale.com/download) on the host and every family device, sign them into the same tailnet, then start Skynet with `cargo run --locked -- start tailscale`. For the packaged host, run `Skynet-Windows-x64.exe start tailscale` from PowerShell. Skynet uses the host's Tailscale IPv4 address (`100.x.x.x`) for web, chat, and voice; share the printed HTTPS URL and the verified `runtime/Skynet-home.crt` with family. All clients must be connected to that tailnet and allowed by its access policy. This mode uses one address at a time; to return to LAN access, start again with the host's private LAN IP. [Tailscale IP overview](https://tailscale.com/docs/concepts/tailscale-ip-addresses).
 
 1. Open the printed URL ending in `/welcome/` for the website. The chat is at the same address on `/`.
 2. Copy **only** `runtime/Skynet-home.crt` directly to each participating device, including the host browser. Compare the SHA-256 file hash with the host over a separate trusted channel. On Windows, run `certutil -hashfile runtime\Skynet-home.crt SHA256` on the host and the same command on the transferred file. The welcome website includes device-specific trust instructions at `/welcome/setup.html`. The private CA key stays in the Caddy volume.
@@ -32,7 +34,7 @@ You can also double-click **Start Skynet.cmd** in the checkout. The launcher fet
 4. Create an account and choose **Create a group or server**. Use the channel menu to create a server invite for your brothers. Make a voice channel, join it, and allow microphone access.
 5. Keep the PC awake and Docker running. The app can be installed from a compatible browser as a PWA.
 
-The PC publishes TCP 8443 for the site, chat, and signaling, UDP 7882 for media, and TCP 7881 as the media fallback. Allow Docker Desktop through the firewall on the household network. Use the main network if the guest Wi-Fi isolates devices. Router port forwarding is unnecessary.
+The PC publishes TCP 8443 for the site, chat, and signaling, UDP 7882 for media, and TCP 7881 as the media fallback. Allow Docker Desktop through the Windows firewall on the network you use. Use the main network if the guest Wi-Fi isolates devices. For Tailscale, allow TCP 8443 and 7881 plus UDP 7882 between family devices and the host in your tailnet access policy. Router port forwarding is unnecessary.
 
 ## Host admin
 

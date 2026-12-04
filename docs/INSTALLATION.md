@@ -1,6 +1,6 @@
 # Install and join Skynet
 
-Skynet has two parts: a Windows PC runs the family's server, and each person joins from a browser or client app. The Windows and Android clients do not host the server. Everyone should be on the same home Wi-Fi or wired network.
+Skynet has two parts: a Windows PC runs the family's server, and each person joins from a browser or client app. The Windows and Android clients do not host the server. Everyone can join over the same home Wi-Fi or wired network, or connect remotely through a private Tailscale tailnet.
 
 For current download links, see the [latest GitHub release](https://github.com/bliper2/Skynet/releases/latest) or the [Skynet website](https://bliper2.github.io/Skynet/).
 
@@ -21,6 +21,14 @@ certutil -hashfile "$env:LOCALAPPDATA\Skynet\runtime\Skynet-home.crt" SHA256
 ```
 
 Follow the [device certificate guide](https://bliper2.github.io/Skynet/setup.html) to install the certificate on Windows, Android, or another supported browser device. The certificate is public, but installing it gives that local certificate authority permission to identify Skynet's HTTPS server, so verify the fingerprint first.
+
+### Connect from outside home with Tailscale
+
+1. Install [Tailscale](https://tailscale.com/download) and sign in on the host PC and every family device. Add each brother to the same tailnet.
+2. On the host PC, open PowerShell and run the host executable with `start tailscale` (for example, `& "$env:USERPROFILE\Downloads\Skynet-Windows-x64.exe" start tailscale`). Skynet detects the host's Tailscale IPv4 address and prints its new HTTPS URL.
+3. Give family the printed URL and the verified `Skynet-home.crt`. They must have Tailscale connected when opening Skynet or joining calls. Allow Skynet's ports through the host's Windows firewall and update the tailnet access policy to allow TCP 8443 and 7881, plus UDP 7882, between their devices and the host.
+
+Tailscale mode advertises one address for the server, so clients connecting this way must join the tailnet. To return to home-network access, start the host with its LAN IPv4 address instead. No router port forwarding is needed.
 
 ### Create an account invite
 
@@ -67,14 +75,14 @@ The Android client checks for a newer release when it opens. Choose the download
 
 ## 4. Join from a browser instead
 
-You do not need either client app. On the same home network, install the host certificate, then open the host's HTTPS address in a browser. The welcome page is `/welcome/`; the chat is at `/`. The web app can be installed as a PWA in compatible browsers.
+You do not need either client app. On the same home network or connected to the host through Tailscale, install the host certificate, then open the host's HTTPS address in a browser. The welcome page is `/welcome/`; the chat is at `/`. The web app can be installed as a PWA in compatible browsers.
 
 ## Troubleshooting
 
-- **The client cannot connect:** Confirm the host is running, both devices are on the same non-guest network, and you used the host's LAN IP. `localhost` only points to the device where it is entered.
+- **The client cannot connect:** Confirm the host is running and the address is correct. For LAN access, both devices must be on the same non-guest network; for Tailscale access, both must be connected to the same tailnet and its access policy must permit Skynet's ports. `localhost` only points to the device where it is entered.
 - **The browser or app rejects the certificate:** Install the exact `Skynet-home.crt` from the host and verify its SHA-256 fingerprint. Restart the browser or app after installing it.
 - **Docker is unavailable:** Start Docker Desktop and make sure it is using Linux containers, then retry the host executable.
-- **The server address changed:** Start the host again and share its new address. Reserving the host PC's IP address in your router keeps the address stable. Port forwarding is not needed for devices on the home network.
+- **The server address changed:** Start the host again and share its new address. For LAN mode, reserving the host PC's IP address in your router keeps it stable. Tailscale mode uses the host's Tailscale address. Port forwarding is not needed.
 - **Skynet reports an existing instance or missing secrets:** Restore the original `runtime/secrets.env` from backup. Do not delete the `runtime` directory or Docker volumes; they contain the keys and data needed to read stored messages and attachments.
 
 For host administration, backups, GIF provider setup, and source builds, continue with the [README](../README.md).
