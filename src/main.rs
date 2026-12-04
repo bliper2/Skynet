@@ -259,6 +259,15 @@ fn start(ip: Ipv4Addr) -> Result<()> {
         ]))?;
     }
     run(compose().args(["up", "-d", "--build", "--wait", "--wait-timeout", "240"]))?;
+    let binding = compose().args(["port", "caddy", "8443"]).output()?;
+    if !binding.status.success()
+        || String::from_utf8_lossy(&binding.stdout).trim() != format!("{ip}:8443")
+    {
+        return Err(format!(
+            "Skynet could not bind {ip}:8443. Another container may be using that port; stop the other Compose stack and start Skynet again."
+        )
+        .into());
+    }
     run(compose().args([
         "cp",
         "caddy:/data/caddy/pki/authorities/local/root.crt",
